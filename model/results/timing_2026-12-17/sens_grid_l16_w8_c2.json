@@ -1,0 +1,37 @@
+{
+  "provenance": {
+    "model_version": "iss-0.1.0",
+    "config_hash": "7d388860e4603ef1455cd5e37249007b9b09cae36c24ae0c4441ae9f32b92a7b",
+    "kernel_sha256": "49f0b10c117225b87f6f422361ba858f6480bd7135a4d1bf54bdfc3c415122f2",
+    "kernel_file": "/home/benjamin/projects/personal/SIMT_GPU/kernels/build/raymarch/raymarch.bin",
+    "git_commit": "e752e96206368587700e21a6415ba8331f61fd64",
+    "git_dirty": "no"
+  },
+  "config": {
+    "BURST_BYTES": "16",
+    "BURST_CYCLES": "1",
+    "IMEM_SIZE": "16384",
+    "LANES": "16",
+    "L_ALU": "4",
+    "L_BRANCH": "2",
+    "L_MEM": "2",
+    "L_MUL": "6",
+    "L_SQRT": "24",
+    "MEM_QUEUE_BURSTS": "8",
+    "NUM_CORES": "2",
+    "RAM_SIZE": "262144",
+    "SQRT_UNIT": "iterative",
+    "STACK_DEPTH": "8",
+    "T_DISPATCH": "1",
+    "WARPS_PER_CORE": "8",
+    "WARP_SIZE": "32",
+    "timing": "1",
+    "dispatch": "in-order",
+    "seed": "1",
+    "window": "8"
+  },
+  "launch": {"num_threads": 16384, "kernel_pc": 1073741824, "done": 1, "error": 0, "err_code": 0, "err_pc": 0, "err_warp": 0, "cycles": 459501},
+  "exec": {"warp_instructions": 459176, "thread_instructions": 12072288, "simd_efficiency": 0.8215999965,
+    "mix": {"lui": 2560, "blt": 26152, "lw": 1536, "sw": 512, "addi": 13081, "andi": 1024, "slli": 4096, "srli": 1536, "add": 83443, "sub": 118476, "sll": 512, "slt": 512, "srl": 512, "sra": 1024, "and": 1024, "ssy": 512, "fxmul": 83676, "fxsqrt": 17912, "fxrsqrt": 512, "min": 26868, "max": 71648, "sreg": 1024, "join": 512, "exit": 512}},
+  "timing": {"enabled": 1, "cycles": 459501, "issue": 459176, "busy": 459176, "stall_control": 2, "stall_dependency": 505.8333333, "stall_unit": 50.16666667, "stall_memory": 0, "stall_no_warp": 92, "load_bursts": 1536, "store_bursts": 4096, "mem_port_busy": 5632}
+}

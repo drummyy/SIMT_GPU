@@ -1,0 +1,35 @@
+{
+  "_about": "TinySIMT model parameter file. Source for rtl/pkg/tinysimt_pkg.sv: every entry in 'constants' and 'params' must appear there with the same name and value. 'timing' entries are model-only (cycle-approximate ISS, model/iss/TIMING.md) and are not RTL parameters. Integers are decimal (JSON has no hex); the 'hex' field is informative. Any change here must be reported so the RTL package is updated to match.",
+  "schema": "tinysimt-params-1",
+  "constants": {
+    "RAM_BASE": {"value": 2147483648, "hex": "0x80000000", "source": "memory_map.md section 1 (fixed address)"},
+    "GPU_BASE": {"value": 536870912, "hex": "0x20000000", "source": "memory_map.md section 1 (fixed address)"},
+    "GPU_WINDOW": {"value": 4096, "hex": "0x00001000", "source": "memory_map.md section 1 (fixed size)"},
+    "IMEM_BASE": {"value": 1073741824, "hex": "0x40000000", "source": "memory_map.md section 1 (fixed address)"},
+    "FB_BASE": {"value": 2147614720, "hex": "0x80020000", "source": "memory_map.md MM-SW-2 (software convention)"},
+    "ARG_BASE": {"value": 2147680256, "hex": "0x80030000", "source": "memory_map.md MM-SW-3 (software convention)"},
+    "GPU_ID": {"value": 1414745428, "hex": "0x54534D54", "source": "gpu_regs.md REG-ID-1"},
+    "GPU_VERSION": {"value": 65536, "hex": "0x00010000", "source": "gpu_regs.md REG-ID-1"}
+  },
+  "params": {
+    "WARP_SIZE": {"value": 32, "source": "gpu_isa.md section 1; ADR 0002 A1 (accepted, fixed)"},
+    "STACK_DEPTH": {"value": 8, "source": "gpu_isa.md section 1"},
+    "RAM_SIZE": {"value": 262144, "hex": "0x00040000", "source": "memory_map.md section 1, MM-RAM-5 (power of two, >= 0x40000)"},
+    "IMEM_SIZE": {"value": 16384, "hex": "0x00004000", "source": "memory_map.md section 1, MM-IMEM-5 (power of two, >= 0x1000); read back by gpu_regs.md REG-IMEM-1"},
+    "NUM_CORES": {"value": 1, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A5 D7 (Accepted; TAPEOUT_SMALL = 1, PERF = 4)"},
+    "WARPS_PER_CORE": {"value": 4, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A4 D6 (Accepted)"},
+    "LANES": {"value": 8, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A2 D5 (Accepted)"}
+  },
+  "timing": {
+    "L_ALU": {"value": 4, "source": "model assumption, TIMING.md T-4.1 (placeholder)"},
+    "L_MUL": {"value": 6, "source": "model assumption, TIMING.md T-4.2 (placeholder)"},
+    "L_SQRT": {"value": 24, "source": "model assumption, TIMING.md T-4.3 (placeholder)"},
+    "SQRT_UNIT": {"value": "iterative", "source": "ADR 0002 D8 (iterative, per core); TIMING.md T-4.3; 'pipelined' or 'iterative' (ADR 0002 A6)"},
+    "L_BRANCH": {"value": 2, "source": "model assumption, TIMING.md T-3.4 (placeholder)"},
+    "L_MEM": {"value": 2, "source": "model assumption, TIMING.md T-5.5 (placeholder)"},
+    "BURST_BYTES": {"value": 16, "source": "model assumption, TIMING.md T-5.2 (placeholder; power of two, >= 4)"},
+    "BURST_CYCLES": {"value": 1, "source": "model assumption, TIMING.md T-5.2 (placeholder)"},
+    "MEM_QUEUE_BURSTS": {"value": 8, "source": "model assumption, TIMING.md T-5.3 (placeholder)"},
+    "T_DISPATCH": {"value": 1, "source": "model assumption, TIMING.md T-2.2 (placeholder)"}
+  }
+}
