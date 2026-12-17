@@ -10,8 +10,12 @@ here="$(pwd)"
 root="$(git rev-parse --show-toplevel)"
 head="$(git rev-parse HEAD)"
 branch="$(git rev-parse --abbrev-ref HEAD)"
-if [ -n "$(git status --porcelain -- "$here")" ]; then
-  dirty="yes: model/reference/ has uncommitted changes relative to this commit"
+# Only renderer sources count. candidates/ (rewritten by the render step
+# itself) and build/ (gitignored output) are deliberately excluded.
+src_paths=(Makefile include src tools scripts tests)
+dirty_list="$(cd "$here" && git status --porcelain --untracked-files=all -- "${src_paths[@]}")"
+if [ -n "$dirty_list" ]; then
+  dirty="yes: renderer sources differ from this commit: $(printf '%s' "$dirty_list" | awk '{print $2}' | tr '\n' ' ')"
 else
   dirty="no"
 fi
@@ -57,6 +61,9 @@ was written.
 
 - Renderer git commit (HEAD when rendered): \`$head\` (branch \`$branch\`)
 - Uncommitted renderer changes at render time: $dirty
+  (checked with \`git status\` over the renderer sources only: Makefile,
+  include/, src/, tools/, scripts/, tests/; candidates/, which the render
+  step rewrites, and build/ are excluded)
 - Renderer source digest (sha256 of Makefile, include/*.hpp, src/*.cpp,
   tools/*.cpp concatenated): \`$src_hash\`
 - Compiler: $cxx
