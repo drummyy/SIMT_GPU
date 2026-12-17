@@ -14,6 +14,10 @@ GEM5_JOBS ?= 18
 HERE      := $(ROOT)/model/gem5_ext
 GEM5      := $(HERE)/build/RISCV/gem5.opt
 SMOKE_ELF := $(HERE)/smoke/build/smoke.elf
+# gem5's embedded Python is the system Python and does not see the project
+# venv; give it the venv's packages (pydot, for the system diagram in m5out).
+VENV_SITE := $(shell $(ROOT)/.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+GEM5_RUN  := PYTHONPATH=$(VENV_SITE) $(GEM5)
 SMOKE_BAD := $(HERE)/smoke/build/smoke_bad_instret.elf
 SMOKE_CC  := riscv64-elf-gcc -march=rv32i_zicsr_zicntr -mabi=ilp32 -nostdlib -nostartfiles
 
@@ -36,10 +40,10 @@ smoke: $(SMOKE_ELF) $(SMOKE_BAD)
 	$(HERE)/smoke/check_no_m.sh $(SMOKE_ELF)
 	@set -e; for cpu in minor timing; do \
 	  echo "== smoke on $$cpu"; \
-	  $(GEM5) -q --outdir=$(HERE)/smoke/build/m5out_$$cpu \
+	  $(GEM5_RUN) -q --outdir=$(HERE)/smoke/build/m5out_$$cpu \
 	    $(ROOT)/model/configs/gem5/smoke.py --elf $(SMOKE_ELF) --cpu $$cpu; \
 	  echo "== known-failing variant on $$cpu"; \
-	  $(GEM5) -q --outdir=$(HERE)/smoke/build/m5out_bad_$$cpu \
+	  $(GEM5_RUN) -q --outdir=$(HERE)/smoke/build/m5out_bad_$$cpu \
 	    $(ROOT)/model/configs/gem5/smoke.py --elf $(SMOKE_BAD) --cpu $$cpu --expect-fail-code 6; \
 	done
 	@echo "smoke: PASS on minor and timing"

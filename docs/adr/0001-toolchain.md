@@ -31,6 +31,8 @@ This ADR covers tooling, not a design feature, so rule 8's "model result" requir
 | GoogleTest | 1.18.0 | pacman `gtest` |
 | Python | 3.14.8 | pacman; project venv `.venv/` |
 | numpy / matplotlib / Pillow | 2.5.5 / 3.11.2 / 13.0.0 | venv |
+| pydot | 4.0.1 | venv; gem5 runs get the venv's packages through PYTHONPATH (`model/gem5_ext/Makefile`) to write the system diagram (`m5out/config.dot.{pdf,svg}`) |
+| Graphviz | 16.1.0 | pacman (renders the gem5 system diagram) |
 | SCons | 4.11.1 | venv |
 | gem5 | v26.0.0.0, commit `fed0e07e930fecf1e73dce94dd44e69a5bf70c46`, `build/RISCV/gem5.opt` | source, `~/.local/opt/gem5-v26.0.0.0` |
 | protobuf / hdf5 (gem5 deps) | 36.1 / 2.2.0 | pacman |
