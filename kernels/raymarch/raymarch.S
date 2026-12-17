@@ -12,9 +12,11 @@
 # Arithmetic rules followed throughout:
 #   - FX-EXPR-1..3: every Q16.16 operation is one instruction whose 32-bit result
 #     is the operand of the next; grouping and order are exactly as written in
-#     the spec. Even operations with a known exact result (fxmul(1.0, 1.0),
-#     fxmul(1.0, inv), fxadd(0, x), fxsub(x, 0)) are executed as written, so the
-#     instruction stream maps 1:1 onto the spec expressions.
+#     the spec. The only exceptions are the two folds RM-ROLE-5 permits, both
+#     applied here (F1 in RM-CAM-3, F2 in RM-CAM-4; see those sections). Every
+#     other operation, including ones with a known exact result (fxadd(0, x),
+#     fxsub(x, 0)), is executed as written, so apart from F1/F2 the instruction
+#     stream maps 1:1 onto the spec expressions.
 #   - Operation -> instruction mapping (gpu_isa.md 3.5): fxadd = ADD, fxsub = SUB,
 #     fxmul = FXMUL, fxsqrt = FXSQRT, fxrsqrt = FXRSQRT, fxmin = MIN, fxmax = MAX,
 #     fxabs(a) = MAX(a, SUB(x0, a)), fxshr = SRA, fxfromint = SLLI 16,
@@ -127,21 +129,23 @@ _start:
 
 # ---------------------------------------------------------------------------
 # RM-CAM-3: len2 = fxadd(fxadd(fxmul(u, u), fxmul(v, v)), fxmul(1.0, 1.0))
+# RM-ROLE-5 fold F1: fxmul(0x00010000, 0x00010000) is replaced by the constant
+# 0x00010000 (s5), so the outer fxadd takes s5 directly.
 # ---------------------------------------------------------------------------
     fxmul   t2, t0, t0              # fxmul(u, u)
     fxmul   t3, t1, t1              # fxmul(v, v)
     add     t2, t2, t3              # fxadd(fxmul(u,u), fxmul(v,v))
-    fxmul   t3, s5, s5              # fxmul(0x00010000, 0x00010000)
-    add     t2, t2, t3              # len2 = fxadd(., .)
+    add     t2, t2, s5              # len2 = fxadd(., 0x00010000)  (F1, RM-ROLE-5)
 
 # ---------------------------------------------------------------------------
 # RM-CAM-4: inv = fxrsqrt(len2); d = (fxmul(u, inv), fxmul(v, inv),
 #           fxmul(0x00010000, inv)). len2 >= 1.0 (B2/B3).
+# RM-ROLE-5 fold F2: fxmul(0x00010000, inv) is replaced by inv, i.e. d.z = inv.
+# inv is computed straight into s2 (the d.z register), so no move is needed.
 # ---------------------------------------------------------------------------
-    fxrsqrt t3, t2                  # inv = fxrsqrt(len2)    (t2 = len2)
-    fxmul   s0, t0, t3              # d.x = fxmul(u, inv)
-    fxmul   s1, t1, t3              # d.y = fxmul(v, inv)
-    fxmul   s2, s5, t3              # d.z = fxmul(0x00010000, inv)
+    fxrsqrt s2, t2                  # inv = fxrsqrt(len2) = d.z  (F2, RM-ROLE-5)
+    fxmul   s0, t0, s2              # d.x = fxmul(u, inv)
+    fxmul   s1, t1, s2              # d.y = fxmul(v, inv)
 .ifdef RM_PROBE_DIR
     # Test build only: store len2, inv, d.x, d.y, d.z in five W*W word planes
     # (plane k at pixel address + k*4*W*W), then stop (RM-CAM-3/4 check).
@@ -150,7 +154,7 @@ _start:
     add     t5, a3, x0
     sw      t2, 0(t5)
     add     t5, t5, t4
-    sw      t3, 0(t5)
+    sw      s2, 0(t5)               # inv (= d.z after F2)
     add     t5, t5, t4
     sw      s0, 0(t5)
     add     t5, t5, t4
