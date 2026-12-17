@@ -1,3 +1,18 @@
 #claude
 .claude/
 CLAUDE.md
+
+# python venv
+.venv/
+
+# xsim / Vivado generated output (proprietary tool output: do not commit, rule 9)
+xsim.dir/
+*.wdb
+*.jou
+*.pb
+xsim*.log
+xvlog*.log
+xelab*.log
+webtalk*
+.Xil/
+xcrg_report/
