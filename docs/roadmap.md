@@ -5,7 +5,7 @@ Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work la
 ## Phase 0: Project setup
 - ✅ CLAUDE.md rules and decisions; 7 lane agents plus the lane-guard hook
 - ✅ Toolchain (ADR 0001)
-- 🔶 Top-level Makefile
+- ✅ Top-level Makefile
 - ⬜ (owner) KLayout install, OpenROAD Docker image pull
 
 ## Phase 1: Application specs
@@ -15,15 +15,15 @@ Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work la
 ## Phase 2: Architecture
 - ✅ ADR 0002 baseline; analytic model; P-001..P-006
 - ✅ Accepted: 32-thread warps, reconvergence stack, 8x4 tiles, no hardware compaction
-- ⬜ GPU ISA spec (`docs/spec/gpu_isa.md`)
-- ⬜ Memory map, register map, launch protocol specs
+- ✅ GPU ISA spec (`docs/spec/gpu_isa.md`); encodings verified against riscv64-elf-as
+- ✅ Memory map, register map, launch protocol specs
 - ⬜ Cycle-approximate timing model; predictions; remaining ADR 0002 items (lanes, warps/core, cores, sqrt/rsqrt units, memory, framebuffer)
 
 ## Phase 3: Software and reference models
-- ⬜ Fixed-point + float reference renderers (`model/reference/`); candidate golden hashes for the owner
-- ⬜ GPU ISS (`model/iss/`)
-- ⬜ GPU ray-marcher kernel (`kernels/raymarch/`); `make kernel-check`
-- ⬜ Controller software: startup, linker script, driver, CPU ray marcher (RV32I and RV32IM, run on Spike)
+- ✅ Fixed-point + float reference renderers (`model/reference/`); candidate hashes in `model/reference/candidates/`, independently reproduced
+- 🔶 GPU ISS + timing mode (`model/iss/`)
+- 🔶 GPU ray-marcher kernel (`kernels/raymarch/`); `make kernel-check`
+- 🔶 Controller software: startup, linker script, driver, CPU ray marcher (RV32I and RV32IM, run on Spike)
 - ⬜ Cross-check: reference vs ISS kernel vs CPU (Spike) images, bit-exact
 
 ## Handoff to phase 4 (verification, owner-led)
