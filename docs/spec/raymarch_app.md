@@ -1,8 +1,10 @@
 # Ray-marcher application
 
 Status: owner pre-approved the recommended design, 2026-12-17 (the owner accepted
-the recommended design as a whole without reviewing each item; a walkthrough with
-the owner is pending). This is the specification of the fixed-point (Q16.16)
+the recommended design as a whole without reviewing each item). A walkthrough was
+then given to the owner, and the owner decided the four follow-up items (golden
+hash format, float renderer role, permitted image sizes, framebuffer base address
+as a dependency) as recommended (owner decisions 2026-12-17). This is the specification of the fixed-point (Q16.16)
 signed-distance-field ray marcher that runs on the GPU and on the controller CPU
 and must produce bit-identical images on both.
 
@@ -24,11 +26,14 @@ signed 32-bit range.
 | RM-IMG-1 | Images are square, W = H, with W a power of two. log2W = log2(W). |
 | RM-IMG-2 | Two named configurations exist: RM_DV: W = H = 32 (log2W = 5), used by dv-system tests; RM_BENCH: W = H = 128 (log2W = 7), used for the CPU-vs-GPU comparison. |
 | RM-IMG-3 | Pixel (i, j): i is the column, 0..W-1, counted from the left; j is the row, 0..H-1, counted from the top. |
+| RM-IMG-4 | Only RM_DV and RM_BENCH are permitted. Any new size requires a spec change that redoes the RM-BND-1 argument (B1 assumes W <= 128 and W dividing 2^16). |
 | RM-FB-1 | The framebuffer holds one 32-bit word per pixel, row-major: pixel (i, j) is at word index j*W + i. |
 | RM-FB-2 | Bits [7:0] of the word hold the pixel's gray level 0..255 (section 5). Bits [31:8] are 0. Rationale: whole-word stores mean the GPU needs no byte-store support. |
 | RM-FB-3 | The framebuffer base address is defined by the memory map spec (not yet written). |
 | RM-HASH-1 | Image identity: SHA-256 over the W*H*4 bytes of the framebuffer in memory order, from word 0 to word W*H-1, with each word serialized little-endian (bits [7:0] first). Images are compared only by this hash or bit-exactly (CLAUDE.md rule 6). |
 | RM-HASH-2 | Conversion to a viewable image (for example PGM from the low byte of each word) is a flow-script concern and is never part of a comparison. |
+| RM-HASH-3 | Golden hash files: one per configuration, `kernels/golden/raymarch_32.sha256` (RM_DV) and `kernels/golden/raymarch_128.sha256` (RM_BENCH). Each file contains exactly the 64-character lowercase hex SHA-256 digest of the RM-HASH-1 byte stream, followed by a single newline (0x0A), and nothing else. |
+| RM-HASH-4 | Golden hash files are produced from the host fixed-point reference renderer (RM-ROLE-2) and are installed only by the owner. |
 
 ## 2. Camera and ray generation
 
@@ -96,7 +101,10 @@ facts about fxmul (FX-MUL-1) are used throughout:
 - (M1) If |x| <= X and |y| <= Y, X and Y are multiples of 2^-16, and X*Y <= 32767,
   then the exact x*y lies in [-X*Y, X*Y], and its floor to a multiple of 2^-16
   also lies in [-X*Y, X*Y], because -X*Y is itself a multiple of 2^-16 for every
-  X, Y used below. So no wrap occurs and |fxmul(x, y)| <= X*Y.
+  X, Y used below. This holds only for the two uses in this argument,
+  X*Y = (W - 1)/W * 1.0 (B4) and X*Y = 1.0 * 20.0 (B6), the first because W
+  divides 2^16; it is not true for arbitrary multiples of 2^-16, and any new use
+  of M1 must check it again. So no wrap occurs and |fxmul(x, y)| <= X*Y.
 - (M2) fxmul(x, x) >= 0, because the exact x*x >= 0 and the floor of a
   non-negative value is non-negative. With |x| <= X, it is at most X^2, so no
   wrap occurs when X^2 <= 32767.
@@ -157,19 +165,16 @@ W; it relies on W <= 128 for the bound 127 and on W dividing 2^16 for exactness.
 |---|---|
 | RM-ROLE-1 | The GPU kernel (`kernels/raymarch/`), the CPU ray marcher (`sw/controller/`) and the host fixed-point reference renderer (`model/reference/`) each implement exactly this spec, independently of each other (CLAUDE.md rule 1). |
 | RM-ROLE-2 | The image of the host fixed-point reference renderer is the golden source, subject to FX-APP-2 and FX-APP-4. |
-| RM-ROLE-3 | The host float renderer is non-normative and is not expected to be bit-exact with this spec. |
+| RM-ROLE-3 | The host float renderer uses the same camera, scene, march loop and shading as this spec, computed in IEEE double precision. It is non-normative: it is used only to measure fixed-point error and as a sanity check, is never compared bit-for-bit, and is never a golden source. |
 | RM-ROLE-4 | Out of scope for this spec: how pixels map to GPU threads, launch parameters, and timing measurement (launch protocol and architecture specs). |
 
-## 8. Open items
+## 8. Dependencies
 
-1. **Framebuffer base address (RM-FB-3):** depends on the memory map spec, which
-   is not written yet.
-2. **Hash text format:** how is the SHA-256 digest written in golden files (for
-   example lowercase hex), and where is it stored (file name and path under
-   `kernels/`)?
-3. **Float renderer purpose (RM-ROLE-3):** what is the non-normative float
-   renderer used for (visual sanity check only, or measuring the fixed-point
-   error), and does it share this spec's camera, scene and loop?
-4. **Other image sizes:** are sizes other than RM_DV and RM_BENCH allowed? The
-   bounds argument (B1) covers only W <= 128 with W dividing 2^16; any other size
-   needs an explicit check.
+- Framebuffer base address (RM-FB-3): defined by the memory map spec, not yet
+  written.
+- Pixel-to-thread mapping, launch parameters and timing (RM-ROLE-4): launch
+  protocol and architecture specs, not yet written.
+
+## 9. Open items
+
+None.
