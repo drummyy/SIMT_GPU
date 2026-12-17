@@ -7,7 +7,9 @@ personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
 open items resolved (tohost/fromhost, size constraints, controller IMEM and
 unmapped accesses, RAM access during a launch, normative parameters); silicon boot
 deferred. Revision of 2026-12-17 (same delegation): IMEM_SIZE is readable by
-software at GPU register offset 0x00C (`gpu_regs.md` REG-IMEM-1).
+software at GPU register offset 0x00C (`gpu_regs.md` REG-IMEM-1). Revision of
+2026-12-17, decided by the main session under the owner's delegation of
+2026-12-17: informative note on MM-IMEM-4 (TSB-DATA-5).
 
 One physical address space, shared by the RV32I/RV32IM controller and the GPU
 (CLAUDE.md: "one memory system"). Related specs: `gpu_isa.md` (ISA-*),
@@ -58,7 +60,7 @@ model's parameter file must use them (checked by the owners of those files).
 | MM-IMEM-1 | IMEM occupies IMEM_BASE .. IMEM_BASE + IMEM_SIZE - 1. The GPU only fetches instructions from it (ISA-CF-12); GPU loads and stores to it raise ACCESS (ISA-MEM-3). |
 | MM-IMEM-2 | The controller may read IMEM with 4-aligned word reads at any time, including while STATUS.BUSY = 1; a read returns the current content of the addressed word. |
 | MM-IMEM-3 | The controller may write IMEM with 4-aligned word writes while STATUS.BUSY = 0. A controller write to IMEM while STATUS.BUSY = 1 is ignored: IMEM is unchanged. |
-| MM-IMEM-4 | A controller byte, halfword or misaligned access to IMEM: a write is ignored (IMEM unchanged); a read returns 0x00000000 (all bytes read 0). No bus error is raised. |
+| MM-IMEM-4 | A controller byte, halfword or misaligned access to IMEM: a write is ignored (IMEM unchanged); a read returns 0x00000000 (all bytes read 0). No bus error is raised. (Informative: the controller traps misaligned accesses and never issues them, `blocks/tsb.md` TSB-DATA-5, so it does not produce the misaligned case. The IMEM behavior above stays as specified.) |
 | MM-IMEM-5 | IMEM_SIZE is a power of two and at least 0x0000_1000 (4 KiB). Default 0x0000_4000 (16 KiB). |
 | MM-ACC-1 | A controller access to an unmapped address (MM-AS-2) is a SoC interconnect rule, not a core property: a read returns 0x00000000, a write is ignored, and no bus error is raised. |
 | MM-ACC-2 | A GPU load or store to any address outside RAM (unmapped, GPU registers or IMEM) raises ACCESS (code 3, ISA-MEM-3). |

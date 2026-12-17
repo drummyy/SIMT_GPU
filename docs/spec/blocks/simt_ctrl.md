@@ -6,7 +6,8 @@ needed, just go with recommended"). The owner did not decide these items
 personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
 main session under the same delegation: stack entries made observable by DV
 (`stack_kind_q`, `stack_pc_q`, `stack_mask_q`, section 7), closing the former open
-item on observing stack entries.
+item on observing stack entries. Revision of 2026-12-17 (same delegation):
+`stack_kind_q` is a 1-bit `logic` with SC_KIND_SYNC = 1'b0, SC_KIND_DIV = 1'b1.
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6.
@@ -62,6 +63,14 @@ Operation codes (`tinysimt_pkg` names, SC_OP_W bits):
 | 6 | SC_OP_JUMP | JAL (ISA-CF-7); JALR with a uniform target (ISA-CF-8) |
 | 7 | SC_OP_RSVD7 | reserved: answered with ILLEGAL_INSTR (SC-OP-8) |
 
+Stack-entry kind encoding (`tinysimt_pkg` names, 1 bit, used by `stack_kind_q`,
+section 7):
+
+| Value | Name | Kind |
+|---|---|---|
+| 1'b0 | SC_KIND_SYNC | SYNC entry (pushed by SSY) |
+| 1'b1 | SC_KIND_DIV | DIV entry (pushed by a divergent BRANCH) |
+
 ## 3. Ports
 
 | Port | Dir | Width | Reset value | Description |
@@ -113,8 +122,8 @@ Notation for a request transferring in cycle t: `pc` = `req_pc_i`, `L` =
 `top` = its top entry when d > 0. "pc + 4" is computed modulo 2^32 (ISA §6). Each
 stack entry is {kind in {SYNC, DIV}, pc: XLEN bits, mask: WARP_SIZE bits}. Entry
 index 0 is the bottom of the stack; the top entry of a stack of depth d has index
-d - 1. The entries are observable by DV (section 7); the encoding of kind there is
-open item 1.
+d - 1. The entries are observable by DV (section 7), with kind encoded as
+SC_KIND_SYNC or SC_KIND_DIV (section 2).
 
 In every row, the response has `rsp_warp_o` = `req_warp_i`. Unless the row says
 otherwise, `rsp_fault_o` = 0, `rsp_fault_code_o` = FAULT_NONE and `rsp_exit_o` = 0.
@@ -161,7 +170,7 @@ Further rules:
 | Name | Type | Meaning |
 |---|---|---|
 | `stack_depth_q` | `logic [STACK_DEPTH_W-1:0] stack_depth_q [NUM_WARPS]` (unpacked, indexed by warp slot) | depth of each warp slot's stack. Updated at the end of the transfer cycle t of a request for w, so in cycle t + 1 `stack_depth_q[w]` = `rsp_depth_o` when that response has `rsp_fault_o` = 0. Unchanged in every cycle in which no request for w transfers. |
-| `stack_kind_q` | unpacked `[NUM_WARPS][STACK_DEPTH]`, first index = warp slot w, second index = entry e; element type and encoding: open item 1 | kind (SYNC or DIV) of entry e of warp slot w's stack |
+| `stack_kind_q` | `logic stack_kind_q [NUM_WARPS][STACK_DEPTH]` (unpacked, first index = warp slot w, second index = entry e) | kind of entry e of warp slot w's stack: SC_KIND_SYNC (1'b0) or SC_KIND_DIV (1'b1) (section 2) |
 | `stack_pc_q` | `logic [XLEN-1:0] stack_pc_q [NUM_WARPS][STACK_DEPTH]` (unpacked, first index = warp slot w, second index = entry e) | pc of entry e of warp slot w's stack |
 | `stack_mask_q` | `logic [WARP_SIZE-1:0] stack_mask_q [NUM_WARPS][STACK_DEPTH]` (unpacked, first index = warp slot w, second index = entry e); bit l = lane l | mask of entry e of warp slot w's stack |
 
@@ -199,12 +208,6 @@ the instruction level.
 
 ## 9. Open items
 
-1. **Encoding of `stack_kind_q`.** The stack-entry arrays are observable (section
-   7, SC-OBS-1), but the element type and encoding of `stack_kind_q` are not yet
-   decided (for example a 1-bit `logic` with `tinysimt_pkg` constants
-   SC_KIND_SYNC = 1'b0, SC_KIND_DIV = 1'b1, or a `tinysimt_pkg` enum type). DV
-   cannot compare `stack_kind_q` until this is decided; `stack_pc_q` and
-   `stack_mask_q` are fully defined.
-2. **WARP_INIT vs global warp id.** This block knows only warp slots. The mapping
+1. **WARP_INIT vs global warp id.** This block knows only warp slots. The mapping
    from a slot to the global warp id it runs (needed for SREG WARP and ERR_WARP) is
    the warp scheduler's, to be specified with ADR 0002 A4/A5.

@@ -16,15 +16,15 @@
     "STACK_DEPTH": {"value": 8, "source": "gpu_isa.md section 1"},
     "RAM_SIZE": {"value": 262144, "hex": "0x00040000", "source": "memory_map.md section 1, MM-RAM-5 (power of two, >= 0x40000)"},
     "IMEM_SIZE": {"value": 16384, "hex": "0x00004000", "source": "memory_map.md section 1, MM-IMEM-5 (power of two, >= 0x1000); read back by gpu_regs.md REG-IMEM-1"},
-    "NUM_CORES": {"value": 1, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A5 (Proposed; TAPEOUT_SMALL = 1)"},
-    "WARPS_PER_CORE": {"value": 4, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A4 (Proposed baseline 4)"},
-    "LANES": {"value": 8, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A2 (Proposed baseline 8)"}
+    "NUM_CORES": {"value": 1, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A5 D7 (Accepted; TAPEOUT_SMALL = 1, PERF = 4)"},
+    "WARPS_PER_CORE": {"value": 4, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A4 D6 (Accepted)"},
+    "LANES": {"value": 8, "source": "gpu_regs.md REG-CFG-1; ADR 0002 A2 D5 (Accepted)"}
   },
   "timing": {
     "L_ALU": {"value": 4, "source": "model assumption, TIMING.md T-4.1 (placeholder)"},
     "L_MUL": {"value": 6, "source": "model assumption, TIMING.md T-4.2 (placeholder)"},
     "L_SQRT": {"value": 24, "source": "model assumption, TIMING.md T-4.3 (placeholder)"},
-    "SQRT_UNIT": {"value": "pipelined", "source": "model assumption, TIMING.md T-4.3; 'pipelined' or 'iterative' (ADR 0002 A6)"},
+    "SQRT_UNIT": {"value": "iterative", "source": "ADR 0002 D8 (iterative, per core); TIMING.md T-4.3; 'pipelined' or 'iterative' (ADR 0002 A6)"},
     "L_BRANCH": {"value": 2, "source": "model assumption, TIMING.md T-3.4 (placeholder)"},
     "L_MEM": {"value": 2, "source": "model assumption, TIMING.md T-5.5 (placeholder)"},
     "BURST_BYTES": {"value": 16, "source": "model assumption, TIMING.md T-5.2 (placeholder; power of two, >= 4)"},

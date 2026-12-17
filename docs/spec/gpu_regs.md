@@ -10,7 +10,8 @@ offsets); bus protocol and ports deferred to the register/launch block spec.
 Revision of 2026-12-17 (same delegation): added the RO register IMEM_SIZE at
 0x00C (VERSION unchanged, nothing released). Revision of 2026-12-17, decided by
 the main session under the owner's delegation of 2026-12-17: section 5 now points
-to the block specs `blocks/gpu_regs_blk.md` and `blocks/tsb.md`.
+to the block specs `blocks/gpu_regs_blk.md` and `blocks/tsb.md`. Revision of
+2026-12-17 (same delegation): informative note on REG-ACC-1 (TSB-DATA-5).
 
 Programmer-visible register map of the GPU, at GPU_BASE = 0x2000_0000
 (`memory_map.md`, MM-REG-1). Only the controller accesses these registers. This is
@@ -21,7 +22,7 @@ register block belong in its block spec (section 5).
 
 | ID | Rule |
 |---|---|
-| REG-ACC-1 | Registers are accessed with 4-aligned 32-bit word accesses at GPU_BASE + offset. Any other access (byte, halfword, or a misaligned word) is ignored on write and reads as 0x00000000. |
+| REG-ACC-1 | Registers are accessed with 4-aligned 32-bit word accesses at GPU_BASE + offset. Any other access (byte, halfword, or a misaligned word) is ignored on write and reads as 0x00000000. (Informative: the controller traps misaligned accesses and never issues them, `blocks/tsb.md` TSB-DATA-5, so it does not produce a misaligned word access. The register behavior above stays as specified.) |
 | REG-ACC-2 | Access types: **RO** = read-only, a write has no effect; **WO** = write-only, a read returns 0x00000000; **RW** = a read returns the last value written (or the reset value if none). |
 | REG-ACC-3 | Reset value of every register is 0x00000000 unless the table states otherwise. |
 | REG-ACC-4 | An offset inside the 4 KiB window that is not listed in section 2 (0x024..0x02C, 0x03C, 0x048..0xFFC) reads as 0x00000000; a write to it is ignored. |

@@ -7,7 +7,8 @@ personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
 main session under the same delegation: former open items 1 and 2 resolved as
 GR-RUN-6 (combining several cores) and GR-RUN-7 with GR-DV-10 (fault-to-done
 bound, new parameter FAULT_DRAIN_MAX); former open item 3 done (`gpu_regs.md`
-section 5 now points here).
+section 5 now points here). Revision of 2026-12-17 (same delegation):
+FAULT_DRAIN_MAX is a build parameter (default 1024), not fixed.
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6. Bus protocol: `tsb.md`.
@@ -51,7 +52,7 @@ that CONFIG and IMEM_SIZE always report the build.
 | GPU_VERSION | 0x0001_0000 | fixed (REG-ID-1) | | VERSION register |
 | XLEN, FAULT_CODE_W, TSB_DATA_W, TSB_BE_W | 32, 4, 32, 4 | fixed (`README.md` §3) | | port widths |
 | CYCLES_W | 64 | fixed (REG-CYC-1) | | width of the cycle counter |
-| FAULT_DRAIN_MAX | 1024 | fixed | | bound in cycles from a core's first `fault_i` to `done_i` (GR-RUN-7). Not used by this block's logic; used by DV (GR-DV-10). |
+| FAULT_DRAIN_MAX | 1024 | build | >= 1 | bound in cycles from a core's first `fault_i` to `done_i` (GR-RUN-7). Not used by this block's logic; used by DV (GR-DV-10). |
 
 The upper bound 0x4000_0000 on IMEM_SIZE keeps IMEM below RAM_BASE, so that the
 three regions of MM-AS-2 do not overlap and IMEM_BASE + IMEM_SIZE - 4 does not
