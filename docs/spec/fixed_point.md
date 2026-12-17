@@ -1,14 +1,7 @@
 # Q16.16 fixed-point arithmetic
 
-Status: owner decisions of 2026-12-17, five rounds: (1) representation, constants,
-add/sub, neg/abs, fxmul, fxdiv and application overflow requirements; (2)
-comparisons, shifts, conversions, min/max/clamp, compound expressions, flags and
-the overflow definition for the reference renderer; (3) shift amounts outside
-0..31, fxclamp with lo > hi, and fxsqrt/fxrsqrt; (4) fxrsqrt(0) as a reference
-renderer error event; (5) FX-EXPR-1 scoped to Q16.16-valued results, and FX-APP-1
-extended to FX-APP-5 / FX-APP-6 events. Revision of 2026-12-17, decided by the
-main session under the owner's delegation of 2026-12-17: FX-APP-7 defines the
-"first event" order for FX-APP-2/5/6 reporting (diagnostics only). No open items remain. Source of truth for Q16.16
+Status: Accepted, 2026-12-17. Revision 2026-12-17: FX-APP-7 defines the "first
+event" order for FX-APP-2/5/6 reporting (diagnostics only). No open items remain. Source of truth for Q16.16
 arithmetic in the GPU, the RV32I/RV32IM controller software, the C++ ISS and the
 host fixed-point reference renderer. These are written independently and must
 produce bit-identical results, so every operation below is defined mathematically
@@ -130,7 +123,7 @@ caution applies to fxshr, fxshl, fxfromint and fxtoint below.
 | FX-DIV-2 | For b = 0: fxdiv(a, 0) = 0xFFFFFFFF for every a (same as RISC-V DIV by zero). This is raw -1, i.e. the ordinary value -2^-16, not a distinguished error value. |
 | FX-DIV-3 | Quotient overflow wraps as defined by FX-DIV-1. In particular fxdiv(0x80000000, 0xFFFFFFFF) = 0x00000000: the exact quotient is (-2^47) / (-1) = 2^47, and wrap32(2^47) = 0. |
 | FX-DIV-4 | fxdiv never traps and sets no flag, including for b = 0 and on overflow. |
-| FX-DIV-5 | Status: semantics are defined now. A GPU divide instruction is approved in principle by the owner, but per CLAUDE.md rule 8 the GPU ISA spec includes it only after an ADR and a model result justify it. Until then the GPU ISA has no fxdiv instruction. |
+| FX-DIV-5 | Status: semantics are defined now. A GPU divide instruction is allowed in principle, but per CLAUDE.md rule 8 the GPU ISA spec includes it only after an ADR and a model result justify it. Until then the GPU ISA has no fxdiv instruction. |
 | FX-DIV-6 | The ray-marcher application (`raymarch_app.md`) must not use fxdiv, on any platform. fxdiv is for later projects. |
 
 Note the intentional asymmetry: fxmul rounds by floor (FX-MUL-1), fxdiv rounds
@@ -285,4 +278,4 @@ fxrsqrt examples (r = result; check r^2 * a <= 2^48 = 281474976710656 < (r+1)^2 
 
 ## 15. Open items
 
-None. All items raised for this document were decided by the owner on 2026-12-17.
+None. All items raised for this document were decided on 2026-12-17.

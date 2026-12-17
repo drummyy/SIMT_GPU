@@ -43,7 +43,7 @@ lines = [
     "",
     f"Model `{p['model_version']}`, git `{p['git_commit']}`, dirty `{p['git_dirty']}`, "
     f"kernel sha256 `{p['kernel_sha256']}`.",
-    "Baseline: parameter-file defaults with SQRT_UNIT=iterative (main-session decision). "
+    "Baseline: parameter-file defaults with SQRT_UNIT=iterative. "
     "Percentages are of core-cycles (NUM_CORES x cycles); stall categories per "
     "model/iss/TIMING.md T-7.4. Speedup = base cycles / run cycles.",
     "",

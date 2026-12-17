@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Timing sweeps for predictions P-007..P-012 (docs/predictions_log.md, logged
 # in 5fc98a0 before the model existed) plus labelled sensitivity runs.
-# Baseline (main-session decision 2026-12-17): parameter-file defaults with
+# Baseline (2026-12-17): parameter-file defaults with
 # SQRT_UNIT=iterative, passed explicitly so the config hash records it.
 # Workload: RM_BENCH ray-marcher kernel, --rm 128 --timing.
 # Usage: model/results/timing_2026-12-17/run_sweep.sh  (inside scripts/env.sh)

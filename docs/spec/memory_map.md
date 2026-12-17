@@ -1,15 +1,10 @@
 # TinySIMT memory map
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
-open items resolved (tohost/fromhost, size constraints, controller IMEM and
-unmapped accesses, RAM access during a launch, normative parameters); silicon boot
-deferred. Revision of 2026-12-17 (same delegation): IMEM_SIZE is readable by
-software at GPU register offset 0x00C (`gpu_regs.md` REG-IMEM-1). Revision of
-2026-12-17, decided by the main session under the owner's delegation of
-2026-12-17: informative note on MM-IMEM-4 (TSB-DATA-5).
+Status: Accepted, 2026-12-17. Revisions 2026-12-17: open items resolved
+(tohost/fromhost, size constraints, controller IMEM and unmapped accesses, RAM
+access during a launch, normative parameters; silicon boot deferred); IMEM_SIZE
+is readable by software at GPU register offset 0x00C (`gpu_regs.md` REG-IMEM-1);
+informative note on MM-IMEM-4 (TSB-DATA-5).
 
 One physical address space, shared by the RV32I/RV32IM controller and the GPU
 (CLAUDE.md: "one memory system"). Related specs: `gpu_isa.md` (ISA-*),

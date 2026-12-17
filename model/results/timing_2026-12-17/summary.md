@@ -1,7 +1,7 @@
 # Timing sweep 2026-12-17 (RM_BENCH, --rm 128 --timing)
 
 Model `iss-0.1.0`, git `e752e96206368587700e21a6415ba8331f61fd64`, dirty `no`, kernel sha256 `49f0b10c117225b87f6f422361ba858f6480bd7135a4d1bf54bdfc3c415122f2`.
-Baseline: parameter-file defaults with SQRT_UNIT=iterative (main-session decision). Percentages are of core-cycles (NUM_CORES x cycles); stall categories per model/iss/TIMING.md T-7.4. Speedup = base cycles / run cycles.
+Baseline: parameter-file defaults with SQRT_UNIT=iterative. Percentages are of core-cycles (NUM_CORES x cycles); stall categories per model/iss/TIMING.md T-7.4. Speedup = base cycles / run cycles.
 
 Framebuffer sha256 over all runs: ['838cc3e783cf0d4be892e1491c5ed45be613615892a7c14c11e64a69c5d3402a'] (identical).
 

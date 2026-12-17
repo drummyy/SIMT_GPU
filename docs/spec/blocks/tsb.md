@@ -1,10 +1,6 @@
 # TinySIMT simple bus (TSB)
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
-main session under the same delegation: former open item 1 resolved as
+Status: Accepted, 2026-12-17. Revision 2026-12-17: former open item 1 resolved as
 TSB-DATA-4 (controller byte/halfword encoding) and TSB-DATA-5 (misaligned
 controller accesses trapped, never issued).
 

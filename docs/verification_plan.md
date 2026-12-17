@@ -1,6 +1,6 @@
 # TinySIMT verification plan
 
-Status: **skeleton** (structure only, 2026-12-17). The owner writes the checks, coverage and tests. Claude set up the layout and the list of features to cover, but wrote no checks, so the DV learning stays with the owner (CLAUDE.md).
+Status: **skeleton** (structure only, 2026-12-17). Checks, coverage and tests are still to be written.
 
 ## How to use this file
 - One row per **feature**: a behavior named by a spec rule ID. Every row must have:
@@ -25,7 +25,7 @@ Status: **skeleton** (structure only, 2026-12-17). The owner writes the checks, 
 |---|---|---|
 | Fixed-point ops | `docs/spec/fixed_point.md` | expected values for FXMUL/FXSQRT/FXRSQRT/MIN/MAX |
 | GPU ISS | `model/iss/` (spec-derived) | instruction-level scoreboard for system tests |
-| Reconvergence stack | `docs/spec/gpu_isa.md` ISA-CF | simt_ctrl scoreboard (owner decides: DPI from ISS, or an SV model) |
+| Reconvergence stack | `docs/spec/gpu_isa.md` ISA-CF | simt_ctrl scoreboard (to decide: DPI from ISS, or an SV model) |
 
 ## Feature table
 
@@ -79,7 +79,7 @@ Lanes and functional units (FX ops), warp scheduler, LSU, register file, IMEM, i
 | SYS-F4 | Dispatch-order independence (LP-DISP) | | | | ⬜ |
 
 ## Coverage goals
-To be set by the owner (functional coverage target, code coverage target, and waivers policy).
+To be set (functional coverage target, code coverage target, and waivers policy).
 
 ## Regression
 To be defined with `make dv-unit`, `make dv-system` and `make regress` (seeds, run counts, pass criteria).

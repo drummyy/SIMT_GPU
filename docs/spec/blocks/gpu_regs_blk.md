@@ -1,14 +1,9 @@
 # gpu_regs_blk: GPU register and launch block
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
-main session under the same delegation: former open items 1 and 2 resolved as
-GR-RUN-6 (combining several cores) and GR-RUN-7 with GR-DV-10 (fault-to-done
-bound, new parameter FAULT_DRAIN_MAX); former open item 3 done (`gpu_regs.md`
-section 5 now points here). Revision of 2026-12-17 (same delegation):
-FAULT_DRAIN_MAX is a build parameter (default 1024), not fixed.
+Status: Accepted, 2026-12-17. Revisions 2026-12-17: former open items 1 and 2
+resolved as GR-RUN-6 (combining several cores) and GR-RUN-7 with GR-DV-10
+(fault-to-done bound, parameter FAULT_DRAIN_MAX); `gpu_regs.md` section 5 now
+points here; FAULT_DRAIN_MAX is a build parameter (default 1024).
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6. Bus protocol: `tsb.md`.

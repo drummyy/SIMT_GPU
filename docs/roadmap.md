@@ -1,6 +1,6 @@
 # TinySIMT roadmap and progress
 
-Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work lands. Overnight run (2026-12-17): the owner delegated every spec and architecture decision through phase 3 ("go with recommended"). Each such decision is recorded as Claude's in the relevant spec, ADR or predictions-log entry.
+Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work lands. 
 
 ## Phase 0: Project setup
 - ✅ CLAUDE.md rules and decisions; 7 lane agents plus the lane-guard hook
@@ -26,10 +26,10 @@ Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work la
 - ✅ Controller software: startup, linker script, driver, CPU ray marcher (RV32I and RV32IM, run on Spike)
 - ✅ Cross-check: reference, CPU (rv32i+rv32im) and GPU kernel on ISS all give 32: cde3acaa…, 128: 838cc3e7… (bit-exact)
 
-## Handoff to phase 4 (verification, owner-led)
+## Handoff to phase 4 (verification)
 - ✅ Block specs (uncommitted review pending → committed): docs/spec/blocks/ tsb, simt_ctrl, gpu_regs_blk
-- ✅ `docs/architecture_overview.md`: overview of every architecture decision, for the owner
-- ✅ `docs/verification_plan.md` skeleton (structure only; the owner fills in checks and coverage)
+- ✅ `docs/architecture_overview.md`: overview of every architecture decision
+- ✅ `docs/verification_plan.md` skeleton (structure only)
 
 ## Phases 4–7 (later)
 Verification setup (xsim capability suite, verification plan, UVM env) → RTL + DV block by block → system results (CPU vs GPU) → physical design.

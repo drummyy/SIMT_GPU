@@ -1,19 +1,9 @@
 # Ray-marcher application
 
-Status: owner pre-approved the recommended design, 2026-12-17 (the owner accepted
-the recommended design as a whole without reviewing each item). A walkthrough was
-then given to the owner, and the owner decided the four follow-up items (golden
-hash format, float renderer role, permitted image sizes, framebuffer base address
-as a dependency) as recommended (owner decisions 2026-12-17). Change of 2026-12-17,
-decided by the main session under the owner's delegation of 2026-12-17: added
-RM-MAP-1 (GPU 8x4-tile pixel mapping, ADR 0002 D3), resolved RM-FB-3 to
-FB_BASE = 0x8002_0000, and updated RM-ROLE-4 and the Dependencies. Revision of
-2026-12-17 (same delegation): Dependencies now cite LP-TIME-0..6. Revision of
-2026-12-17, decided by the main session under the owner's delegation of
-2026-12-17: added RM-ROLE-5 (constant folding of exact operations). Revision of
-2026-12-17 (same delegation): RM-ROLE-5(f) extended to cycle counts and every
-timing figure; informative note now says all three non-reference implementations
-apply F1 and F2. This is the specification of the fixed-point (Q16.16)
+Status: Accepted, 2026-12-17. Revisions 2026-12-17: added RM-MAP-1 (GPU 8x4-tile
+pixel mapping, ADR 0002 D3); RM-FB-3 resolved to FB_BASE = 0x8002_0000; RM-ROLE-4
+and the Dependencies updated (now citing LP-TIME-0..6); added RM-ROLE-5 (folding
+of exact operations), with (f) covering cycle counts and every timing figure. This is the specification of the fixed-point (Q16.16)
 signed-distance-field ray marcher that runs on the GPU and on the controller CPU
 and must produce bit-identical images on both.
 

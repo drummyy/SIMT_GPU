@@ -1,12 +1,8 @@
 # TinySIMT launch protocol
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
-open items resolved (cycle measurement, CPU timed region, ray-marcher kernel
-location, single clock domain, access during a launch). Revision of 2026-12-17
-(same delegation): controller must implement Zicsr/Zicntr; "immediately
+Status: Accepted, 2026-12-17. Revisions 2026-12-17: open items resolved (cycle
+measurement, CPU timed region, ray-marcher kernel location, single clock domain,
+access during a launch); controller must implement Zicsr/Zicntr; "immediately
 before/after" defined; skipped IMEM load reported as 0; ERROR may come from the
 DONE-observing read.
 

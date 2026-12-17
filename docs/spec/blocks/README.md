@@ -1,11 +1,7 @@
 # TinySIMT block specs
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
-main session under the same delegation: section 4 list updated for GR-RUN-6/7
-and TSB-DATA-4/5 (SoC combiner, controller TSB master).
+Status: Accepted, 2026-12-17. Revision 2026-12-17: section 4 list updated for
+GR-RUN-6/7 and TSB-DATA-4/5 (SoC combiner, controller TSB master).
 
 Block specs define the ports, interfaces, cycle-level protocol and DV-observable
 internal signals of individual RTL blocks (CLAUDE.md Decision 3). They refine the

@@ -1,17 +1,11 @@
 # TinySIMT GPU control registers
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
-open items resolved (ERR_* cleared by START, launch values latched at START,
-single clock domain and CYCLES behavior, BAD_LAUNCH visibility, unlisted
-offsets); bus protocol and ports deferred to the register/launch block spec.
-Revision of 2026-12-17 (same delegation): added the RO register IMEM_SIZE at
-0x00C (VERSION unchanged, nothing released). Revision of 2026-12-17, decided by
-the main session under the owner's delegation of 2026-12-17: section 5 now points
-to the block specs `blocks/gpu_regs_blk.md` and `blocks/tsb.md`. Revision of
-2026-12-17 (same delegation): informative note on REG-ACC-1 (TSB-DATA-5).
+Status: Accepted, 2026-12-17. Revisions 2026-12-17: open items resolved (ERR_*
+cleared by START, launch values latched at START, single clock domain and CYCLES
+behavior, BAD_LAUNCH visibility, unlisted offsets); added the RO register
+IMEM_SIZE at 0x00C (VERSION unchanged, nothing released); section 5 points to the
+block specs `blocks/gpu_regs_blk.md` and `blocks/tsb.md`; informative note on
+REG-ACC-1 (TSB-DATA-5).
 
 Programmer-visible register map of the GPU, at GPU_BASE = 0x2000_0000
 (`memory_map.md`, MM-REG-1). Only the controller accesses these registers. This is

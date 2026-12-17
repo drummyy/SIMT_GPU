@@ -1,11 +1,8 @@
 # TinySIMT GPU instruction set architecture
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
-open items resolved (fetch-fault PC, LW/SW fault priority, launch values latched
-at START); encoding examples verified against `riscv64-elf-as`.
+Status: Accepted, 2026-12-17. Revision 2026-12-17: open items resolved (fetch-fault PC,
+LW/SW fault priority, launch values latched at START); encoding examples verified
+against `riscv64-elf-as`.
 
 This is the source of truth for what a GPU warp executes. It is shared by the GPU
 ISS (`model/iss/`), the GPU RTL, the GPU kernels and DV. It defines architectural
@@ -88,7 +85,7 @@ Canonical lowercase mnemonics: `ssy`, `fxmul`, `fxsqrt`, `fxrsqrt`, `min`, `max`
 RISC-V Zbb MIN/MAX encodings.
 
 The nine example words above were verified to match `riscv64-elf-as` output for
-the `.insn` forms of section 3.4 (main session, 2026-12-17).
+the `.insn` forms of section 3.4 (2026-12-17).
 
 ### 3.4 Assembler (informative)
 

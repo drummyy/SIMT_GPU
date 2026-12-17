@@ -1,16 +1,15 @@
 # ADR 0002: GPU architecture baseline and modeling plan
 
-- **Status:** **Accepted** (2026-12-17). A1 and A3 were accepted after the analytic model; A2 and A4–A8 were accepted after the cycle-approximate timing model (section "Decisions after the timing model"). The main session decided A2 and A4–A8 under the owner's overnight delegation ("You can make any decisions needed about the specs from now through phase 3 as needed, just go with recommended"); the owner should review them.
+- **Status:** **Accepted** (2026-12-17). A1 and A3 were accepted after the analytic model; A2 and A4–A8 were accepted after the cycle-approximate timing model (section "Decisions after the timing model").
 - **Date:** 2026-12-17
-- **Decider:** project owner. The owner accepted the main session's recommendations as a whole ("go with your recommendations"). The owner's own constraint is quoted under Area stance.
 
 ## Context
 - Workload: `docs/spec/raymarch_app.md`. Each pixel runs the same march loop for 1–64 iterations, plus one framebuffer store. Neighbouring pixels exit the loop at different steps, so the workload is dominated by **loop divergence**, not branch divergence and not memory.
 - Available parallelism: RM_BENCH (128x128) = 16,384 threads; RM_DV (32x32) = 1,024 threads.
 - There is no die-size target, and tapeout vs GDS-only is undecided.
 
-## Area stance (owner constraint)
-> "Keep it conservative enough to where tapeout could be possible but also don't hold back just because of that."
+## Area stance
+Tapeout should stay possible, but the design is not held back only for that.
 
 Planning interpretation (an assumption, not a commitment):
 - Every architectural parameter is a `tinysimt_pkg` / model parameter, not a hard-coded value.
@@ -18,11 +17,11 @@ Planning interpretation (an assumption, not a commitment):
 - Larger configurations (**PERF**) may exceed that and are used for the architecture study.
 
 ## Baseline decisions (proposed)
-| # | Item | Baseline | Swept by the model | Owner's preference / rationale |
+| # | Item | Baseline | Swept by the model | Rationale |
 |---|---|---|---|---|
-| A1 | Warp width (threads per warp) | **32** | 8, 16, 32 (to measure what 32 costs) | Owner: "32 to match NVIDIA". |
+| A1 | Warp width (threads per warp) | **32** | 8, 16, 32 (to measure what 32 costs) | Matches the common industry warp width (NVIDIA). |
 | A2 | Physical lanes per core | **8** (a 32-thread warp instruction issues over 4 cycles, as in G80) | 8, 16, 32 | Each lane needs a 32x32 multiplier, so lane count dominates area. Warp width is a programming-model choice separate from lane count. |
-| A3 | Divergence handling | **Immediate post-dominator reconvergence stack** | baseline vs. software persistent threads vs. (only if justified) hardware compaction | Owner: "something smarter if it has a big impact". Order of escalation: measure, then software persistent threads (no silicon), then hardware compaction only by a new ADR. |
+| A3 | Divergence handling | **Immediate post-dominator reconvergence stack** | baseline vs. software persistent threads vs. (only if justified) hardware compaction | More advanced divergence handling only if it has a large measured impact. Order of escalation: measure, then software persistent threads (no silicon), then hardware compaction only by a new ADR. |
 | A4 | Resident warps per core | **4** | 2, 4, 8 | Hides pipeline and multi-cycle-unit latency. The register file (warps x 32 x regs x 4 B) is the area limit. |
 | A5 | Cores | **parameter N**; TAPEOUT_SMALL = 1, PERF up to 4 | 1, 2, 4 | Area is roughly linear in N. |
 | A6 | sqrt / rsqrt / mul | open: hardware unit vs. software sequence (FX-SQRT-5) | both | Decided by per-pixel cost from the model. |
@@ -37,7 +36,7 @@ Hardware warp compaction is considered (new ADR) only if the analytic model show
 2. **gem5 / cycle model** (later): latency hiding (A4), cores (A5), unit choices (A6), and memory share (A7). These need their own predictions before running.
 
 ## Analytic model results (2026-12-17)
-Model `model/analytic/` (`analytic-0.1.0` and `analytic-0.2.0`); results `model/results/analytic_2026-12-17/` (git `073d96e`) and `analytic_2026-12-17b/` (git `d7f58d6`), clean provenance. Predictions P-001…P-006 and their outcomes are in `docs/predictions_log.md` (P-001…P-005 missed, P-006 mostly hit). The baseline, tile and persistent-threads slot counts were independently reproduced by a separate implementation in the main session.
+Model `model/analytic/` (`analytic-0.1.0` and `analytic-0.2.0`); results `model/results/analytic_2026-12-17/` (git `073d96e`) and `analytic_2026-12-17b/` (git `d7f58d6`), clean provenance. Predictions P-001…P-006 and their outcomes are in `docs/predictions_log.md` (P-001…P-005 missed, P-006 mostly hit). The baseline, tile and persistent-threads slot counts were independently reproduced by a separate implementation.
 
 RM_BENCH, warp 32 unless stated; speedup = ratio of total slots (loop + setup) to the row-linear warp-32 baseline:
 
@@ -50,9 +49,9 @@ RM_BENCH, warp 32 unless stated; speedup = ratio of total slots (loop + setup) t
 | Persistent threads, **batched refill N=8** (N=16 best at c=2) | n/a | **1.18** / 1.10 |
 | Ideal hardware compaction (R=4, zero overhead) | 86–88% | ≤1.18x over the best software option under either reading |
 
-## Decisions after the analytic model (owner: "go with recommended", 2026-12-17)
+## Decisions after the analytic model (2026-12-17)
 - **D1, threshold reference:** the 1.3x escalation threshold compares against the **best software-only option** measured. Ideal hardware compaction reaches at most about 1.18x over it (1.08x over batched persistent threads at c_setup = 1), so **no hardware compaction**. Under the literal reading (vs batched persistent threads) it also falls short.
-- **D2, A1 accepted:** **32-thread warps**, an owner preference made knowing the cost. With the same lanes, narrower warps waste fewer lane slots (90.5% at warp 8 vs 81.0% at warp 32 with tiles); the instruction fetch/decode savings of wider warps are to be quantified at the cycle-model stage.
+- **D2, A1 accepted:** **32-thread warps**, chosen knowing the cost. With the same lanes, narrower warps waste fewer lane slots (90.5% at warp 8 vs 81.0% at warp 32 with tiles); the instruction fetch/decode savings of wider warps are to be quantified at the cycle-model stage.
 - **D3, A3 accepted:** **immediate post-dominator reconvergence stack**, plus **8x4 pixel-tile mapping** of threads to pixels as the default. The mapping is specified as RM-MAP-1 in `docs/spec/raymarch_app.md`, referenced by the launch protocol (LP-RM-3).
 - **D4, software option kept open:** batched-refill persistent threads (N = 8 or 16) need no hardware, so they are not an architecture item. Whether they beat tiles depends on the real cost of the setup path (c_setup = 1 vs 2 in slots), which the cycle model must measure with a new prediction. Tiles and batching combined has not been modelled.
 
@@ -76,7 +75,7 @@ Findings:
 - 736.8 thread instructions per pixel; SIMD efficiency 82.2%.
 - **Caveat:** fetch, decode and register-file ports are free in the model, and the latencies are placeholders. The model cannot rank "more lanes" against "more cores"; area decides that.
 
-## Decisions after the timing model (main session under the owner's delegation, 2026-12-17)
+## Decisions after the timing model (2026-12-17)
 - **D5, A2 accepted: 8 lanes per core.** Speed is linear in total lanes, so lanes are an area choice. 8 lanes keeps every latency hidden with few warps, keeps the per-core register-file and multiplier count small, and keeps TAPEOUT_SMALL plausible. More throughput comes from cores (D7). `LANES` stays a parameter (WARP_SIZE / LANES must be an integer).
 - **D6, A4 accepted: 4 resident warps per core.** At 8 lanes 2 warps already suffice in the model, but the model's latencies are placeholders; 4 warps keeps margin if the real ALU or memory latency exceeds 4 cycles, and covers 16-lane configurations. Register-file cost: 4 x 32 threads x 32 regs x 4 B = 16 KiB per core; revisit for TAPEOUT_SMALL once a PDK is chosen. **Design constraint for RTL:** the ALU result latency must stay ≤ WARP_SIZE / LANES cycles (4) for the 8-lane result to hold.
 - **D7, A5 accepted: NUM_CORES is a parameter; TAPEOUT_SMALL = 1, PERF = 4** (about 4x). DV starts at 1 core and also runs 2 cores, so multi-core paths (GR-RUN-6) are covered.

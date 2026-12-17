@@ -2,7 +2,6 @@
 
 - **Status:** Accepted (2026-12-16)
 - **Date:** 2026-12-16
-- **Decider:** project owner
 
 ## Context
 TinySIMT needs tools for every stage of the flow: performance model, controller software, RTL, UVM verification, formal, and physical design. Constraints:

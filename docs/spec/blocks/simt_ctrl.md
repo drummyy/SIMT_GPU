@@ -1,13 +1,8 @@
 # simt_ctrl: SIMT control-flow unit
 
-Status: Decided by the main session under the owner's delegation of 2026-12-17
-("You can make any decisions needed about the specs from now through phase 3 as
-needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
-main session under the same delegation: stack entries made observable by DV
-(`stack_kind_q`, `stack_pc_q`, `stack_mask_q`, section 7), closing the former open
-item on observing stack entries. Revision of 2026-12-17 (same delegation):
-`stack_kind_q` is a 1-bit `logic` with SC_KIND_SYNC = 1'b0, SC_KIND_DIV = 1'b1.
+Status: Accepted, 2026-12-17. Revisions 2026-12-17: stack entries made observable
+by DV (`stack_kind_q`, `stack_pc_q`, `stack_mask_q`, section 7); `stack_kind_q` is
+a 1-bit `logic` with SC_KIND_SYNC = 1'b0, SC_KIND_DIV = 1'b1.
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6.

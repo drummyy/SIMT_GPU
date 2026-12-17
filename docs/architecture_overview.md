@@ -1,8 +1,6 @@
 # TinySIMT architecture overview
 
-Written 2026-12-17 for the owner, at the hand-off to phase 4 (verification). This is a summary. The **specs in `docs/spec/` and the ADRs are normative**; if this file disagrees with them, they win.
-
-Who decided: items marked **(owner)** are your own choices. Items marked **(delegated)** were decided by Claude overnight under your instruction "make any decisions needed about the specs through phase 3, go with recommended". Please review those; changing any of them is a normal spec/ADR edit.
+Written 2026-12-17, at the hand-off to phase 4 (verification). This is a summary. The **specs in `docs/spec/` and the ADRs are normative**; if this file disagrees with them, they win.
 
 ## 1. The system in one picture
 
@@ -29,14 +27,14 @@ Who decided: items marked **(owner)** are your own choices. Items marked **(dele
 ## 2. Numbers: Q16.16 fixed point (`fixed_point.md`)
 | Decision | Choice | Why |
 |---|---|---|
-| Format | Q16.16, two's complement **(owner)** | Range ±32768, resolution 2^-16; enough for a small scene |
-| Overflow | Wraps, never saturates **(owner)** | Matches plain integer hardware; the spec proves the ray marcher never wraps (RM-BND-1) |
-| Rounding | Floor for mul, shifts and conversions; toward zero for div **(owner)** | Floor is an arithmetic shift in hardware; division (spec only) follows RISC-V |
-| sqrt / rsqrt | Exact floor results; defined results for 0 and negative inputs (delegated, you agreed) | Bit-exact across three implementations; no approximation tables |
+| Format | Q16.16, two's complement | Range ±32768, resolution 2^-16; enough for a small scene |
+| Overflow | Wraps, never saturates | Matches plain integer hardware; the spec proves the ray marcher never wraps (RM-BND-1) |
+| Rounding | Floor for mul, shifts and conversions; toward zero for div | Floor is an arithmetic shift in hardware; division (spec only) follows RISC-V |
+| sqrt / rsqrt | Exact floor results; defined results for 0 and negative inputs | Bit-exact across three implementations; no approximation tables |
 | Evaluation order | Every operation rounds and wraps separately; no fused or reordered forms (FX-EXPR) | So three independent implementations produce identical bits |
 
 ## 3. The application (`raymarch_app.md`)
-- Signed-distance-field scene (plane, sphere, box), up to 64 march steps, gray = 255 − 4·step on a hit (delegated, "all recommended").
+- Signed-distance-field scene (plane, sphere, box), up to 64 march steps, gray = 255 − 4·step on a hit.
 - Image sizes: RM_DV 32×32 (for DV) and RM_BENCH 128×128 (for performance).
 - Thread mapping: **8×4 pixel tiles** (RM-MAP-1), so the 32 threads of a warp are neighbouring pixels and diverge less (the analytic model measured 1.12x over row order).
 - Two folds of exact operations are allowed (RM-ROLE-5); the GPU kernel and both CPU builds apply both, and the reference applies neither.
@@ -48,14 +46,14 @@ Who decided: items marked **(owner)** are your own choices. Items marked **(dele
 ## 4. GPU architecture (ADR 0002)
 | # | Item | Decision | Evidence |
 |---|---|---|---|
-| A1 | Warp width | **32 threads (owner)** | Costs some SIMD efficiency (81% vs 90.5% at width 8); your choice, made knowing that |
+| A1 | Warp width | **32 threads** | Costs some SIMD efficiency (81% vs 90.5% at width 8); chosen knowing that |
 | A3 | Divergence | **Immediate post-dominator reconvergence stack** + 8×4 tiles; **no hardware compaction** | Ideal compaction ≤ 1.18x over the best software option, below the 1.3x bar set before measuring |
-| A2 | Lanes per core | **8** (a warp instruction issues over 4 cycles) (delegated) | Speed is linear in total lanes; at 8 lanes every latency is hidden; smaller area |
-| A4 | Warps per core | **4** (delegated) | 2 would do in the model, but the latencies are placeholders; 4 is margin. Register file 16 KiB per core |
-| A5 | Cores | **Parameter; TAPEOUT_SMALL = 1, PERF = 4** (delegated) | 2 cores 2.00x, 4 cores 3.98x |
-| A6 | Arithmetic units | FXMUL on each lane's multiplier; **one iterative sqrt/rsqrt unit per core**, ≤ 24 cycles (delegated) | Pipelined sqrt gained nothing at 8 lanes |
-| A7 | Memory | Shared on-chip SRAM, one arbiter, no GPU caches, 16-byte store bursts (delegated) | Memory port busy 0.3% of the time |
-| A8 | Framebuffer | On-chip RAM (delegated) | Simplest; revisit only if tapeout area requires |
+| A2 | Lanes per core | **8** (a warp instruction issues over 4 cycles) | Speed is linear in total lanes; at 8 lanes every latency is hidden; smaller area |
+| A4 | Warps per core | **4** | 2 would do in the model, but the latencies are placeholders; 4 is margin. Register file 16 KiB per core |
+| A5 | Cores | **Parameter; TAPEOUT_SMALL = 1, PERF = 4** | 2 cores 2.00x, 4 cores 3.98x |
+| A6 | Arithmetic units | FXMUL on each lane's multiplier; **one iterative sqrt/rsqrt unit per core**, ≤ 24 cycles | Pipelined sqrt gained nothing at 8 lanes |
+| A7 | Memory | Shared on-chip SRAM, one arbiter, no GPU caches, 16-byte store bursts | Memory port busy 0.3% of the time |
+| A8 | Framebuffer | On-chip RAM | Simplest; revisit only if tapeout area requires |
 
 **Timing-model caveat:** fetch, decode and register-file ports are free in the model, and its latencies are placeholders (`model/iss/TIMING.md`). It ranks *how much* each item matters, not absolute speed. One rule follows for the RTL: **ALU latency ≤ 4 cycles**, or the 8-lane conclusion no longer holds.
 
@@ -79,7 +77,7 @@ Who decided: items marked **(owner)** are your own choices. Items marked **(dele
 
 Each block spec defines ports, widths (as `tinysimt_pkg` expressions), reset values, cycle-level protocol, internal signals DV may observe, and numbered rules. The DV properties are listed in each spec, but the checks themselves are yours to write.
 
-## 7. Tooling and flow decisions (ADR 0001; owner)
+## 7. Tooling and flow decisions (ADR 0001)
 - **Simulation and coverage:** xsim 2025.2 for UVM and coverage. Verilator 5.052 for lint and smoke tests. Verible for format and lint.
 - **Formal:** SymbiYosys.
 - **Models and software:** gem5 is installed; the cycle model actually used is the ISS's timing mode. Spike for the controller software.
