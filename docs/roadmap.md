@@ -41,7 +41,7 @@ Runs in parallel with verification.
 - ⬜ ADR 0002 wording updated: line 28 (A7 "gem5 stage") and line 36 (modelling plan step 2) point to ADR 0003
 - ✅ G1 Smoke test (`make gem5-smoke`, after `make -C model/gem5_ext gem5`): RV32 bare-metal boot (profile RVI20U32), Zicntr (instret delta exact), `EXTRAS` build into `model/gem5_ext/build/`, MMIO device at GPU_BASE; MinorCPU and TimingSimpleCPU; known-failing variant fails as intended
   - Carried to G3: controller images end through `tohost` in RAM (MM-SIM-2/3), which gem5 does not watch; MM-ACC-1 (unmapped read 0, write ignored) is not gem5's default and is untested
-- ⬜ G2 ISS refactor: external stepping and memory interface; `make model-test` and `make kernel-check` unchanged
+- ✅ G2 ISS refactor: RAM backend (`RamBackend`) and externally timed mode (`Gpu::set_external`); 8 new tests; `make model-test` and `make kernel-check` pass; timing-mode cycles identical before and after
 - ⬜ G3 GPU SimObject (`model/gem5_ext/`), controller CPU and shared memory system; framebuffer hashes match goldens
 - ⬜ G4 Cross-check: ISS-matched gem5 config against ISS timing mode on RM_DV and RM_BENCH
 - ⬜ G5 Re-validate ADR 0002 on gem5, predictions first: A7 → A5 → A4 → A6 (uncalibrated)

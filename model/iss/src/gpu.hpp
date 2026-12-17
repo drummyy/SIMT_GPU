@@ -69,6 +69,23 @@ public:
                     unsigned window = 8);
   void set_timing(bool on) { timing_ = on; }
   bool timing() const { return timing_; }
+  // RAM storage outside the ISS (ADR 0003 section 2.1; see RamBackend).
+  void set_ram_backend(RamBackend *b) { mem_.set_ram_backend(b); }
+
+  // ---- Externally timed mode (ADR 0003 section 2.1: the gem5 GPU model).
+  // When on, START validates and latches the launch exactly as in the other
+  // modes and creates the Executor, but no scheduler: step() does nothing and
+  // the external timing model executes warp instructions through executor(),
+  // reports the cycle count with set_external_cycles() (REG-CYC-2) and ends
+  // the launch with external_finish(). Apply while not BUSY.
+  void set_external(bool on) { external_ = on; }
+  bool external() const { return external_; }
+  // The launch's Executor; non-null only while BUSY in externally timed mode.
+  Executor *executor() { return external_ ? ex_.get() : nullptr; }
+  void set_external_cycles(std::uint64_t cycles);
+  // Ends the running launch: DONE, plus ERROR and ERR_* from *fault if it is
+  // non-null (REG-STATUS-2, REG-ERR-1, ISA-FAULT-3). CYCLES = cycles.
+  void external_finish(const ExecInfo *fault, std::uint64_t cycles);
   void set_observer(Observer obs) { observer_ = std::move(obs); }
 
   // ---- Execution.
@@ -113,6 +130,7 @@ private:
   std::uint64_t seed_ = 1;
   unsigned window_ = 8;
   bool timing_ = false;
+  bool external_ = false;
   Observer observer_;
 };
 
