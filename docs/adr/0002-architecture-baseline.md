@@ -53,7 +53,7 @@ RM_BENCH, warp 32 unless stated; speedup = ratio of total slots (loop + setup) t
 ## Decisions after the analytic model (owner: "go with recommended", 2026-12-17)
 - **D1, threshold reference:** the 1.3x escalation threshold compares against the **best software-only option** measured. Ideal hardware compaction reaches at most about 1.18x over it (1.08x over batched persistent threads at c_setup = 1), so **no hardware compaction**. Under the literal reading (vs batched persistent threads) it also falls short.
 - **D2, A1 accepted:** **32-thread warps**, an owner preference made knowing the cost. With the same lanes, narrower warps waste fewer lane slots (90.5% at warp 8 vs 81.0% at warp 32 with tiles); the instruction fetch/decode savings of wider warps are to be quantified at the cycle-model stage.
-- **D3, A3 accepted:** **immediate post-dominator reconvergence stack**, plus **8x4 pixel-tile mapping** of threads to pixels as the default. The mapping is to be written into the launch protocol spec.
+- **D3, A3 accepted:** **immediate post-dominator reconvergence stack**, plus **8x4 pixel-tile mapping** of threads to pixels as the default. The mapping is specified as RM-MAP-1 in `docs/spec/raymarch_app.md`, referenced by the launch protocol (LP-RM-3).
 - **D4, software option kept open:** batched-refill persistent threads (N = 8 or 16) need no hardware, so they are not an architecture item. Whether they beat tiles depends on the real cost of the setup path (c_setup = 1 vs 2 in slots), which the cycle model must measure with a new prediction. Tiles and batching combined has not been modelled.
 
 ## Consequences

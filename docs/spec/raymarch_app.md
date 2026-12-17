@@ -4,7 +4,10 @@ Status: owner pre-approved the recommended design, 2026-12-17 (the owner accepte
 the recommended design as a whole without reviewing each item). A walkthrough was
 then given to the owner, and the owner decided the four follow-up items (golden
 hash format, float renderer role, permitted image sizes, framebuffer base address
-as a dependency) as recommended (owner decisions 2026-12-17). This is the specification of the fixed-point (Q16.16)
+as a dependency) as recommended (owner decisions 2026-12-17). Change of 2026-12-17,
+decided by the main session under the owner's delegation of 2026-12-17: added
+RM-MAP-1 (GPU 8x4-tile pixel mapping, ADR 0002 D3), resolved RM-FB-3 to
+FB_BASE = 0x8002_0000, and updated RM-ROLE-4 and the Dependencies. This is the specification of the fixed-point (Q16.16)
 signed-distance-field ray marcher that runs on the GPU and on the controller CPU
 and must produce bit-identical images on both.
 
@@ -29,7 +32,7 @@ signed 32-bit range.
 | RM-IMG-4 | Only RM_DV and RM_BENCH are permitted. Any new size requires a spec change that redoes the RM-BND-1 argument (B1 assumes W <= 128 and W dividing 2^16). |
 | RM-FB-1 | The framebuffer holds one 32-bit word per pixel, row-major: pixel (i, j) is at word index j*W + i. |
 | RM-FB-2 | Bits [7:0] of the word hold the pixel's gray level 0..255 (section 5). Bits [31:8] are 0. Rationale: whole-word stores mean the GPU needs no byte-store support. |
-| RM-FB-3 | The framebuffer base address is defined by the memory map spec (not yet written). |
+| RM-FB-3 | The framebuffer base address is FB_BASE = 0x8002_0000 (`memory_map.md`, MM-SW-2). Pixel (i, j) is at byte address FB_BASE + 4*(j*W + i). |
 | RM-HASH-1 | Image identity: SHA-256 over the W*H*4 bytes of the framebuffer in memory order, from word 0 to word W*H-1, with each word serialized little-endian (bits [7:0] first). Images are compared only by this hash or bit-exactly (CLAUDE.md rule 6). |
 | RM-HASH-2 | Conversion to a viewable image (for example PGM from the low byte of each word) is a flow-script concern and is never part of a comparison. |
 | RM-HASH-3 | Golden hash files: one per configuration, `kernels/golden/raymarch_32.sha256` (RM_DV) and `kernels/golden/raymarch_128.sha256` (RM_BENCH). Each file contains exactly the 64-character lowercase hex SHA-256 digest of the RM-HASH-1 byte stream, followed by a single newline (0x0A), and nothing else. |
@@ -166,15 +169,24 @@ W; it relies on W <= 128 for the bound 127 and on W dividing 2^16 for exactness.
 | RM-ROLE-1 | The GPU kernel (`kernels/raymarch/`), the CPU ray marcher (`sw/controller/`) and the host fixed-point reference renderer (`model/reference/`) each implement exactly this spec, independently of each other (CLAUDE.md rule 1). |
 | RM-ROLE-2 | The image of the host fixed-point reference renderer is the golden source, subject to FX-APP-2 and FX-APP-4. |
 | RM-ROLE-3 | The host float renderer uses the same camera, scene, march loop and shading as this spec, computed in IEEE double precision. It is non-normative: it is used only to measure fixed-point error and as a sanity check, is never compared bit-for-bit, and is never a golden source. |
-| RM-ROLE-4 | Out of scope for this spec: how pixels map to GPU threads, launch parameters, and timing measurement (launch protocol and architecture specs). |
+| RM-ROLE-4 | The mapping of GPU threads to pixels is RM-MAP-1 (section 8). Out of scope for this spec: launch parameters and timing measurement (`launch_protocol.md`, LP-RM-* and LP-TIME-*). |
 
-## 8. Dependencies
+## 8. GPU pixel-to-thread mapping
 
-- Framebuffer base address (RM-FB-3): defined by the memory map spec, not yet
-  written.
-- Pixel-to-thread mapping, launch parameters and timing (RM-ROLE-4): launch
-  protocol and architecture specs, not yet written.
+| ID | Rule |
+|---|---|
+| RM-MAP-1 | The GPU kernel maps its global thread id tid (SREG TID, `gpu_isa.md` ISA-CUST-8), 0 <= tid < W*W, to pixel (i, j) by 8x4 tiles (ADR 0002 D3), in integer arithmetic: t = tid >> 5 and l = tid & 31 (t is the warp id, l the lane); tx = t mod (W/8) and ty = t div (W/8), computed with a mask and a shift (tx = t & (W/8 - 1), ty = t >> (log2W - 3)), since W is a power of two; i = 8*tx + (l & 7); j = 4*ty + (l >> 3). Each warp therefore covers one 8-column by 4-row tile; tiles are numbered row-major. |
+| RM-MAP-2 | For W in {32, 128} (RM-IMG-4), RM-MAP-1 is a bijection from 0..W*W-1 onto the W*W pixels: t ranges over 0..(W/8)*(W/4) - 1, (tx, ty) ranges over 0..W/8 - 1 by 0..W/4 - 1, (l & 7, l >> 3) ranges over 0..7 by 0..3, so i = 8*tx + (l & 7) covers 0..W-1 and j = 4*ty + (l >> 3) covers 0..W-1, each pixel exactly once. (This requires W to be a multiple of 8, true for both configurations.) |
+| RM-MAP-3 | The mapping affects performance only, never the image: every pixel's value depends only on (i, j) (sections 2 to 5). The CPU ray marcher may visit pixels in any order. |
 
-## 9. Open items
+## 9. Dependencies
+
+- Framebuffer base address (RM-FB-3): FB_BASE = 0x8002_0000, `memory_map.md`
+  MM-SW-2.
+- Launch parameters, argument block and timing (RM-ROLE-4): `launch_protocol.md`
+  LP-RM-1..5 and LP-TIME-0..4 (LP-TIME-4 is the CPU ray marcher's timed region).
+- GPU instructions used by the kernel: `gpu_isa.md`.
+
+## 10. Open items
 
 None.
