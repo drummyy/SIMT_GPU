@@ -1,0 +1,4 @@
+STATUS=0x00000002 (DONE)
+ERR_CODE=0 (NONE) ERR_PC=0x00000000 ERR_WARP=0
+CYCLES=918653 (timing model)
+framebuffer /home/benjamin/projects/personal/SIMT_GPU/model/iss/build/sweep_fb/sens_grid_l8_w8_c2.fb sha256 838cc3e783cf0d4be892e1491c5ed45be613615892a7c14c11e64a69c5d3402a (informative; compare against the golden hash with kernel-check)

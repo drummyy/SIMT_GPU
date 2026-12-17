@@ -58,29 +58,29 @@ All P-007..P-012 entries were written by the main session (Claude) under the own
 ## P-007: Dynamic instructions per pixel
 - **Question:** how many dynamic thread instructions does the kernel execute per pixel on average?
 - **Prediction:** **about 1,000** (range 700–1,400). About 40 for setup plus about 65 per march iteration times 14.2 mean iterations.
-- **Run:** _pending_
+- **Run:** 2026-12-17, ISS `iss-0.1.0`, git `e752e96` (clean), results `model/results/timing_2026-12-17/` (summary.md); RM_BENCH `--rm 128 --timing`, baseline = parameter-file defaults with SQRT_UNIT=iterative (main-session decision), kernel sha256 `49f0b10c...`, framebuffer identical in all runs, run `base` (config hash `c044ce7be533...`). **Measured 736.8 thread instructions per pixel** (active-lane instructions; 896.8 issued lane slots per pixel, SIMD efficiency 82.2%). **Hit** (inside 700–1,400), 26% below the 1,000 point value. With about 40 setup instructions and 14.2 mean iterations this implies about 49 instructions per iteration rather than 65 (an inference from totals, not a per-iteration count).
 
 ## P-008: Physical lanes (ADR 0002 A2)
 - **Question:** speedup in total GPU cycles of 16 and 32 lanes over 8 lanes (1 core, 4 warps).
 - **Prediction:** **1.7x at 16 lanes, 2.4x at 32 lanes.** Sub-linear, because with fewer cycles per warp instruction, 4 warps hide less dependency and unit latency.
-- **Run:** _pending_
+- **Run:** 2026-12-17, ISS `iss-0.1.0`, git `e752e96` (clean), results `model/results/timing_2026-12-17/` (summary.md); RM_BENCH `--rm 128 --timing`, baseline = parameter-file defaults with SQRT_UNIT=iterative (main-session decision), kernel sha256 `49f0b10c...`, framebuffer identical in all runs, runs `base`, `p008_lanes16`, `p008_lanes32`. **Measured 1.999x at 16 lanes and 3.632x at 32 lanes** (1,836,804 / 919,017 / 505,736 cycles). **Miss** (both above the prediction). At 8 and 16 lanes a warp instruction occupies the issue port for 4 or 2 cycles, at least the ALU latency of the placeholder model, so the port is 100% occupied and scaling is linear. Only at 32 lanes do stalls appear: 8.2% dependency, 0.8% sqrt unit.
 
 ## P-009: Resident warps per core (A4)
 - **Question:** cycles for 2, 4 and 8 resident warps per core (8 lanes, 1 core).
 - **Prediction:** 2 to 4 warps gives **about 1.25x**; 4 to 8 warps gives **under 1.10x**. With 8 lanes each warp instruction already occupies 4 issue cycles, so a few warps cover ALU latency.
-- **Run:** _pending_
+- **Run:** 2026-12-17, ISS `iss-0.1.0`, git `e752e96` (clean), results `model/results/timing_2026-12-17/` (summary.md); RM_BENCH `--rm 128 --timing`, baseline = parameter-file defaults with SQRT_UNIT=iterative (main-session decision), kernel sha256 `49f0b10c...`, framebuffer identical in all runs, runs `p009_warps2`, `base`, `p009_warps8`. **Measured 2→4 warps 1.0013x, 4→8 warps 1.00002x** (1,839,123 / 1,836,804 / 1,836,759 cycles). **Miss** on 2→4 (predicted about 1.25x). **Hit** on 4→8 (under 1.10x). At 8 lanes the 4-cycle issue hides the 4-cycle ALU latency, so even 2 warps keep the port busy. Sensitivity at 32 lanes (not a prediction): 2→4 1.635x, 4→8 1.059x.
 
 ## P-010: Cores (A5)
 - **Question:** speedup of 2 and 4 cores over 1 core (8 lanes, 4 warps each).
 - **Prediction:** **1.95x and 3.8x.** Nearly linear: memory traffic is one store per pixel, and the tail effect at the end of the launch is small with 512 warps.
-- **Run:** _pending_
+- **Run:** 2026-12-17, ISS `iss-0.1.0`, git `e752e96` (clean), results `model/results/timing_2026-12-17/` (summary.md); RM_BENCH `--rm 128 --timing`, baseline = parameter-file defaults with SQRT_UNIT=iterative (main-session decision), kernel sha256 `49f0b10c...`, framebuffer identical in all runs, runs `base`, `p010_cores2`, `p010_cores4`. **Measured 1.997x and 3.982x.** **Hit** (nearly linear), slightly above the 1.95x / 3.8x point values. Tail (no-warp) cycles are 0.1% / 0.4% of core-cycles; memory stalls are 0.
 
 ## P-011: Square-root unit style (A6)
 - **Question:** total-cycle penalty of an iterative (non-pipelined) per-lane sqrt/rsqrt unit vs a fully pipelined one with the same latency (8 lanes, 4 warps, 1 core).
 - **Prediction:** **10–15% more cycles** for the iterative unit. Each march iteration has 2 FXSQRT against about 65 instructions.
-- **Run:** _pending_
+- **Run:** 2026-12-17, ISS `iss-0.1.0`, git `e752e96` (clean), results `model/results/timing_2026-12-17/` (summary.md); RM_BENCH `--rm 128 --timing`, baseline = parameter-file defaults with SQRT_UNIT=iterative (main-session decision), kernel sha256 `49f0b10c...`, framebuffer identical in all runs, runs `base` (iterative) and `p011_pipelined`, L_SQRT = 24. **Measured: the iterative unit is 0.03% *faster*** (1,836,804 vs 1,837,407 cycles, a round-robin scheduling difference). **Miss** (predicted 10–15% slower). FXSQRT+FXRSQRT are 4.0% of warp instructions (18,424 of 459,176), and at 8 lanes the unit's 24 busy cycles fit within the about 100 issue cycles between sqrt instructions per core. Sensitivity (not a prediction): at 32 lanes, iterative vs pipelined differs by 0.6%, but iterative with L_SQRT = 48 is 1.76x slower than with 24 (21.6% unit stalls).
 
 ## P-012: Memory share (A7)
 - **Question:** what fraction of total GPU cycles is attributable to memory stalls (store port busy or load latency) in the baseline?
 - **Prediction:** **under 2%.** One coalesced framebuffer store per thread, plus three argument loads.
-- **Run:** _pending_
+- **Run:** 2026-12-17, ISS `iss-0.1.0`, git `e752e96` (clean), results `model/results/timing_2026-12-17/` (summary.md); RM_BENCH `--rm 128 --timing`, baseline = parameter-file defaults with SQRT_UNIT=iterative (main-session decision), kernel sha256 `49f0b10c...`, framebuffer identical in all runs, runs `base` and analysis run `ana_p012_idealmem` (L_MEM=0, unbounded queue). **Measured 0.0% of core-cycles stalled on memory**; the ideal-memory run has identical cycles (load-latency share 0 too); memory port busy 0.31% of cycles (1,536 load and 4,096 store bursts). **Hit** (under 2%).
