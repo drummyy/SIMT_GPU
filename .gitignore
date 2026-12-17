@@ -21,3 +21,4 @@ xcrg_report/
 model/gem5_ext/build/
 model/gem5_ext/smoke/build/
 model/gem5_ext/tests/build/
+dv/capability/build/

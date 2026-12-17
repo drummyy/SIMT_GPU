@@ -13,19 +13,25 @@ CXX_SRCS := $(shell find $(ROOT)/model $(ROOT)/dv/dpi -path '*/build' -prune -o 
 # Sub-builds that exist so far (added as components land).
 MODEL_DIRS := $(foreach d,model/analytic model/reference model/iss,$(if $(wildcard $(ROOT)/$(d)/Makefile),$(d)))
 
-.PHONY: help lint rtl-build dv-unit dv-system model-test kernel-check regress format gem5-smoke gem5-check
+.PHONY: help lint rtl-build dv-unit dv-system model-test kernel-check regress format gem5-smoke gem5-check dv-capability
 
 help:
-	@echo "targets: lint rtl-build dv-unit dv-system model-test kernel-check regress format gem5-smoke gem5-check"
+	@echo "targets: lint rtl-build dv-unit dv-system model-test kernel-check regress format gem5-smoke gem5-check dv-capability"
 
 lint:
 	@if [ -z "$(SV_SRCS)" ]; then echo "lint: no SystemVerilog sources under rtl/ or dv/ yet; nothing to lint"; \
-	else $(ENV) verible-verilog-lint $(SV_SRCS) && \
+	else $(ENV) verible-verilog-lint --rules_config=$(ROOT)/.rules.verible_lint $(SV_SRCS) && \
 	  if [ -n "$(RTL_SRCS)" ]; then verilator --lint-only -Wall $(RTL_SRCS); fi; fi
 
 rtl-build:
 	@if [ -z "$(RTL_SRCS)" ]; then echo "rtl-build: not available yet (no RTL under rtl/)"; exit 2; fi
 	$(ENV) verilator --lint-only -Wall $(RTL_SRCS)
+
+# xsim capability suite (ADR 0001 decision 5): every DV construct is shown to
+# work, and to fail when it should. Results and the banned list:
+# dv/capability/RESULTS.md.
+dv-capability:
+	$(ENV) timeout 3000 bash $(ROOT)/dv/capability/run.sh
 
 dv-unit dv-system regress:
 	@echo "$@: not available yet (verification environment not built; phase 4)"; exit 2
