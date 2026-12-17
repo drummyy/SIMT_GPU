@@ -1,0 +1,4 @@
+# Verible lint rules for TinySIMT (used by `make lint`).
+# CLAUDE.md: parameters are UPPER_SNAKE_CASE. Verible's default allows ALL_CAPS
+# for parameters but only CamelCase for localparams; allow ALL_CAPS for both.
+parameter-name-style=localparam_style:CamelCase|ALL_CAPS

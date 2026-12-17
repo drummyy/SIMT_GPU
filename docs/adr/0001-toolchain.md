@@ -84,11 +84,21 @@ This ADR covers tooling, not a design feature, so rule 8's "model result" requir
   - Both pass on Spike, and known-bad variants report `*** FAILED *** (tohost = 2)`.
   - The rv32im binary does not complete on an rv32i-only Spike.
 - Magic and Netgen start in batch mode. The yosys-slang plugin loads.
-- **Not yet verified:** Docker/ORFS (needs re-login and pull), KLayout (not installed), and xsim UVM/SVA/coverage (capability suite).
+- **Not yet verified:** Docker/ORFS (needs re-login and pull) and KLayout (not installed). xsim UVM/SVA/coverage: see the next section.
+
+## xsim capability suite results (2026-12-17)
+Decision 5 is carried out by `dv/capability/` (`make dv-capability`): one probe per feature area, each with a pass variant and known-failing variants that must fail in one exact way. Result on Vivado Simulator v2025.2: 85 probes as expected, 19 known gaps that behave as documented, 0 not as expected. `dv/capability/RESULTS.md` holds the verdicts, the exact commands, and the banned and restricted constructs with their evidence; DV code follows that list.
+
+Consequences for every DV flow:
+- **Exit status carries no verdict.** xsim exits 0 after `$error`, `$fatal`, failed immediate and concurrent assertions, illegal coverage bins, UVM_ERROR and UVM_FATAL; xelab can print `ERROR:` and exit 0. Runners decide from the logs: no `Error`/`ERROR`/`Fatal` lines, both UVM error counts present and 0, a required end-of-test sentinel, a timeout on every tool call, and any unreviewed xvlog/xelab `WARNING` treated as a failure (unsupported features show up only as warnings).
+- **Banned constructs** (silently wrong or rejected): `cover property` (ignored; use assertion pass actions or covergroups), `until` family, `nexttime`, `always [m:n]`, `s_eventually`/`strong`, `accept_on`/`reject_on` family, `eventually [m:n]`, `b[*1:$]`/`b[+]`, deferred assertions (`assert #0`, `assert final`), `default disable iff`, `.triggered`, `@(sequence)`, `unique {}`, UVM HDL backdoor (`uvm_hdl_*`) and regex `uvm_config_db` paths (the precompiled UVM is built with `UVM_NO_DPI`).
+- **DPI-C flow:** build the C++ model with the host compiler (`g++ -std=c++17 -fPIC -shared -I$XILINX_VIVADO/data/xsim/include`) and load it with `xelab -sv_root <dir> -sv_lib <lib>`. The documented `xsc` flow fails to link on this host (its bundled binutils 2.37 cannot read the host `libmvec.so.1`).
+- **Code coverage:** statement coverage counts lines, and `&&`/`||` terms are not condition-covered, so sign-off uses branch, condition, toggle and functional coverage, never statement coverage alone.
+- **Lint:** `.rules.verible_lint` allows ALL_CAPS localparams (Verible's default allows only CamelCase), matching the UPPER_SNAKE_CASE parameter convention.
 
 ## Open items
 1. Pull the ORFS image after re-login. Install KLayout once the mirror serves it.
-2. Write the xsim capability suite (DV, led by the owner).
+2. xsim capability suite: done 2026-12-17 (section above).
 3. `make format` scope: per-directory (`make format DIR=...`) or owner-only?
 4. GPU kernel assembler: language and owner (proposed: C++ in `model/`, owned by `model-engineer`).
 5. PDK choice (tapeout or GDS-only?). Decide before PD.

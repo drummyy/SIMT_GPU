@@ -20,7 +20,7 @@ help:
 
 lint:
 	@if [ -z "$(SV_SRCS)" ]; then echo "lint: no SystemVerilog sources under rtl/ or dv/ yet; nothing to lint"; \
-	else $(ENV) verible-verilog-lint $(SV_SRCS) && \
+	else $(ENV) verible-verilog-lint --rules_config=$(ROOT)/.rules.verible_lint $(SV_SRCS) && \
 	  if [ -n "$(RTL_SRCS)" ]; then verilator --lint-only -Wall $(RTL_SRCS); fi; fi
 
 rtl-build:
