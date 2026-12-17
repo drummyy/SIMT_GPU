@@ -20,9 +20,10 @@ std::vector<int> apply_order(const std::vector<int> &iters,
                              const std::vector<int> &order);
 
 struct Result {
-  std::int64_t useful = 0;      // sum of thread iterations
-  std::int64_t loop_slots = 0;  // warp loop-iteration slots issued
-  std::int64_t setup_slots = 0; // c_setup slots issued
+  std::int64_t useful = 0;        // sum of thread iterations
+  std::int64_t loop_slots = 0;    // warp loop-iteration slots issued
+  std::int64_t setup_slots = 0;   // c_setup slots issued
+  std::int64_t refill_events = 0; // persistent threads only: refill events
   int wt = 0;
   std::int64_t total_slots() const { return loop_slots + setup_slots; }
   // useful / (Wt * loop_slots)
@@ -37,8 +38,10 @@ struct Result {
 Result baseline(const std::vector<int> &ordered, int wt, int c_setup);
 
 // Software persistent threads: K warps of Wt lanes, one global counter over
-// the issue order, round-robin warp scheduling. See README.md.
-Result persistent(const std::vector<int> &ordered, int wt, int k, int c_setup);
+// the issue order, round-robin warp scheduling. n_batch is the batched-refill
+// threshold N (README.md); n_batch = 1 refills whenever any lane is idle.
+Result persistent(const std::vector<int> &ordered, int wt, int k, int c_setup,
+                  int n_batch = 1);
 
 // Ideal hardware compaction: groups of R consecutive warps (R*Wt threads in
 // issue order). At each loop iteration k the group's active threads (those

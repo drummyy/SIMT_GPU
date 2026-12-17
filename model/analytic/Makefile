@@ -3,6 +3,7 @@
 #   make            build the model and the tests
 #   make test       build and run the GoogleTest suite
 #   make run        build and run the model (writes model/results/analytic_<date>/)
+#   make run SUFFIX=b   same, into model/results/analytic_<date>b/
 #   make format     clang-format the sources (LLVM style; no repo .clang-format yet)
 CXX      ?= g++
 CXXFLAGS ?= -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror
@@ -36,7 +37,7 @@ test: $(BUILD)/analytic_tests
 	./$(BUILD)/analytic_tests
 
 run: $(BUILD)/analytic_model
-	bash ./run.sh
+	bash ./run.sh $(SUFFIX)
 
 format:
 	clang-format --style=LLVM -i *.cpp *.hpp tests/*.cpp

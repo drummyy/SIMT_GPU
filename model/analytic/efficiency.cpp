@@ -60,8 +60,9 @@ Result baseline(const std::vector<int> &ordered, int wt, int c_setup) {
   return r;
 }
 
-Result persistent(const std::vector<int> &ordered, int wt, int k, int c_setup) {
-  if (wt <= 0 || k <= 0 || c_setup < 0)
+Result persistent(const std::vector<int> &ordered, int wt, int k, int c_setup,
+                  int n_batch) {
+  if (wt <= 0 || k <= 0 || c_setup < 0 || n_batch <= 0)
     throw std::invalid_argument("persistent: bad parameters");
   for (int v : ordered)
     if (v <= 0)
@@ -81,11 +82,21 @@ Result persistent(const std::vector<int> &ordered, int wt, int k, int c_setup) {
       if (done[w])
         continue;
       auto &lanes = remaining[w];
+      int idle = 0;
+      for (int rem : lanes)
+        idle += rem == 0 ? 1 : 0;
+      const int busy = wt - idle;
+      const std::size_t left = n - next;
+      const bool refill = left > 0 && idle > 0 &&
+                          (idle >= n_batch || busy == 0 ||
+                           left < static_cast<std::size_t>(n_batch));
       bool fetched = false;
-      for (auto &rem : lanes) {
-        if (rem == 0 && next < n) {
-          rem = ordered[next++];
-          fetched = true;
+      if (refill) {
+        for (auto &rem : lanes) {
+          if (rem == 0 && next < n) {
+            rem = ordered[next++];
+            fetched = true;
+          }
         }
       }
       int active = 0;
@@ -96,8 +107,10 @@ Result persistent(const std::vector<int> &ordered, int wt, int k, int c_setup) {
         --live;
         continue;
       }
-      if (fetched)
+      if (fetched) {
         r.setup_slots += c_setup;
+        r.refill_events += 1;
+      }
       r.loop_slots += 1;
       r.useful += active;
       for (auto &rem : lanes)

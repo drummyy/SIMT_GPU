@@ -23,7 +23,7 @@
 
 namespace {
 
-constexpr const char *kModelVersion = "analytic-0.1.0";
+constexpr const char *kModelVersion = "analytic-0.2.0";
 
 const std::vector<int> kLog2W = {7, 5}; // RM_BENCH, RM_DV
 const std::vector<int> kWarpWidths = {8, 16, 32};
@@ -34,6 +34,7 @@ const std::vector<Tile> kTiles32 = {{32, 1}, {16, 2}, {8, 4}};
 const std::vector<int> kCSetup = {1, 2};
 constexpr int kPtWarps = 4;      // K
 constexpr int kCompactGroup = 4; // R
+const std::vector<int> kBatchN = {4, 8, 16};
 
 std::string config_text() {
   std::ostringstream o;
@@ -46,6 +47,9 @@ std::string config_text() {
     << "c_setup=1,2\n"
     << "persistent_threads=wt32,K=" << kPtWarps
     << ",orders=row-major|tile8x4,round-robin,lane-order fetch\n"
+    << "persistent_batched=wt32,K=" << kPtWarps
+    << ",N=4,8,16,orders=row-major|tile8x4,refill if idle>=N or no active "
+       "lane or remaining<N\n"
     << "compaction=wt32,R=" << kCompactGroup
     << ",orders=row-major|tile8x4,c_setup once per group\n";
   return o.str();
@@ -63,6 +67,8 @@ struct Row {
   eff::Result r;
   double speedup = 0.0; // vs ref, 0 = n/a
   std::string speedup_ref;
+  int n_batch = 0;                // persistent threads: N (1 = unbatched)
+  std::string beats_tile8x4 = ""; // persistent threads: yes/no vs 8x4 tiles
 };
 
 const char *size_name(int log2w) { return log2w == 7 ? "RM_BENCH" : "RM_DV"; }
@@ -185,6 +191,35 @@ int main(int argc, char **argv) {
           rw.speedup_ref = best_pt;
           rows.push_back(rw);
         }
+        // P-006: batched-refill persistent threads. The compaction rows above
+        // keep the unbatched (N = 1) reference so P-005's numbers reproduce.
+        const std::int64_t tile_slots =
+            eff::baseline(it_tile, 32, c).total_slots();
+        for (Row &rw : rows)
+          if (rw.size == sz && rw.c_setup == c && rw.group == "persistent") {
+            rw.n_batch = 1;
+            rw.beats_tile8x4 = rw.r.total_slots() < tile_slots ? "yes" : "no";
+          }
+        for (int nb : kBatchN) {
+          for (const auto &[name, ord] :
+               {std::pair{std::string("row"), &it_row},
+                std::pair{std::string("tile8x4"), &it_tile}}) {
+            Row rw{sz,
+                   "persistent_batched",
+                   name,
+                   32,
+                   kPtWarps,
+                   c,
+                   eff::persistent(*ord, 32, kPtWarps, c, nb),
+                   0.0,
+                   {}};
+            rw.speedup = base_slots / static_cast<double>(rw.r.total_slots());
+            rw.speedup_ref = "baseline_row_wt32";
+            rw.n_batch = nb;
+            rw.beats_tile8x4 = rw.r.total_slots() < tile_slots ? "yes" : "no";
+            rows.push_back(rw);
+          }
+        }
       }
     }
   } catch (const fx::FxAppError &e) {
@@ -197,6 +232,7 @@ int main(int argc, char **argv) {
     std::ofstream csv(out + "/metrics.csv");
     csv << "size,group,mapping,wt,k_or_r,c_setup,useful_lane_iters,loop_slots,"
            "setup_slots,total_slots,simd_eff,utilization,speedup,speedup_ref,"
+           "n_batch,refill_events,beats_tile8x4,"
            "config_hash,model_version,git_commit,git_dirty\n";
     for (const Row &r : rows)
       csv << r.size << "," << r.group << "," << r.mapping << "," << r.wt << ","
@@ -205,7 +241,10 @@ int main(int argc, char **argv) {
           << r.r.total_slots() << "," << fmt(r.r.simd_eff(), 6) << ","
           << fmt(r.r.utilization(), 6) << ","
           << (r.speedup > 0 ? fmt(r.speedup, 6) : std::string()) << ","
-          << r.speedup_ref << "," << args["--config-hash"] << ","
+          << r.speedup_ref << ","
+          << (r.n_batch ? std::to_string(r.n_batch) : std::string()) << ","
+          << (r.n_batch ? std::to_string(r.r.refill_events) : std::string())
+          << "," << r.beats_tile8x4 << "," << args["--config-hash"] << ","
           << kModelVersion << "," << args["--git-commit"] << ","
           << args["--git-dirty"] << "\n";
   }
@@ -224,16 +263,21 @@ int main(int argc, char **argv) {
           "mean iters |\n|---|---|---|---|---|---|---|---|\n"
        << stats.str() << "\nNo FX-APP-3/5/6 event occurred for either size.\n\n"
        << "## Metrics\n\n"
-       << "| size | group | mapping | Wt | K/R | c_setup | SIMD eff | "
-          "utilization | total slots | speedup | vs |\n"
-          "|---|---|---|---|---|---|---|---|---|---|---|\n";
+       << "| size | group | mapping | Wt | K/R | N | c_setup | SIMD eff | "
+          "utilization | loop slots | setup slots | refill events | "
+          "total slots | speedup | vs | beats 8x4 tiles |\n"
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n";
     for (const Row &r : rows)
       md << "| " << r.size << " | " << r.group << " | " << r.mapping << " | "
          << r.wt << " | " << (r.param ? std::to_string(r.param) : "") << " | "
-         << r.c_setup << " | " << fmt(100.0 * r.r.simd_eff(), 1) << "% | "
-         << fmt(100.0 * r.r.utilization(), 1) << "% | " << r.r.total_slots()
-         << " | " << (r.speedup > 0 ? fmt(r.speedup, 3) + "x" : "") << " | "
-         << r.speedup_ref << " |\n";
+         << (r.n_batch ? std::to_string(r.n_batch) : "") << " | " << r.c_setup
+         << " | " << fmt(100.0 * r.r.simd_eff(), 1) << "% | "
+         << fmt(100.0 * r.r.utilization(), 1) << "% | " << r.r.loop_slots
+         << " | " << r.r.setup_slots << " | "
+         << (r.n_batch ? std::to_string(r.r.refill_events) : "") << " | "
+         << r.r.total_slots() << " | "
+         << (r.speedup > 0 ? fmt(r.speedup, 3) + "x" : "") << " | "
+         << r.speedup_ref << " | " << r.beats_tile8x4 << " |\n";
   }
   std::cout << "wrote " << out << "/metrics.csv and " << out << "/summary.md\n";
   return 0;

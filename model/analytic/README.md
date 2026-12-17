@@ -14,6 +14,7 @@ hashes.
 source scripts/env.sh
 make -C model/analytic test   # GoogleTest suite
 make -C model/analytic run    # writes model/results/analytic_<date>/
+make -C model/analytic run SUFFIX=b   # writes model/results/analytic_<date>b/
 ```
 
 Requires C++20 (arithmetic `>>` on negative values and modular narrowing are
@@ -91,6 +92,28 @@ repeat). On each visit (a warp-iteration) of a warp:
 Total time is the sum of all slots of all K warps (one issue port; the K warps
 are interleaved, not concurrent). Speedup is against the baseline,
 row-linear, Wt = 32, same c_setup.
+
+### Batched-refill persistent threads (Wt = 32, K = 4, batch threshold N)
+
+Answers P-006 (model version `analytic-0.2.0`). Identical to the persistent
+threads above, except for step 1 and step 3. On each visit of a warp, let
+idle = lanes without a pixel, active = lanes holding a pixel, and
+remaining = pixels not yet taken from the counter.
+
+1. A **refill event** happens if remaining > 0, idle > 0, and at least one
+   of: idle >= N; active = 0; remaining < N (so the tail can drain). A refill
+   event gives every idle lane, in lane order, the next pixel, as long as
+   pixels remain. Otherwise no lane fetches on this visit.
+2. If no lane holds a pixel, the warp retires (no slots charged).
+3. Each refill event costs c_setup slots once, serialized.
+4. One loop slot, as before.
+
+N = 1 is exactly the persistent-threads scheme above (any idle lane triggers a
+refill). Swept: N in {4, 8, 16}, fetch order row-major and 8x4 tile,
+c_setup in {1, 2}. **refill_events** counts step-1 events
+(setup_slots = c_setup x refill_events). Speedup is against the baseline,
+row-linear, Wt = 32, same c_setup; the result is also compared with the 8x4
+tile baseline.
 
 ### Ideal hardware compaction (Wt = 32, R = 4)
 
