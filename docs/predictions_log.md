@@ -42,3 +42,11 @@ Format: ID, date, author, question, prediction with reasoning, metric, and run (
 - **Prediction:** **No.** The ideal bound is about 1.15x over persistent threads, below the threshold.
 - **Reasoning:** after persistent threads, the remaining loss is mostly setup-path serialization and the tail at the end of the image, which compaction only partly removes.
 - **Run:** 2026-12-17, same run as P-001 (R = 4 warps per group, c_setup once per group). RM_BENCH, ideal compaction (8x4 order) over the best persistent-threads result: **1.27x at c_setup = 1, 1.65x at c_setup = 2** (row order: 1.24x / 1.61x). **Miss:** the value is higher than the predicted 1.15x, and at c_setup = 2 the result is above the 1.3x threshold. The reasoning failed because persistent threads gave no speedup over the baseline (P-004), so compaction is measured against a weak reference. Against the best software-only option measured (reconvergence stack with the 8x4 tile mapping, no persistent threads), ideal compaction gives **1.13x (c_setup = 1) and 1.18x (c_setup = 2)**, below the threshold. Which reference the ADR 0002 threshold means is for the owner to decide.
+
+## P-006: Batched-refill persistent threads
+- **Date / author:** 2026-12-17, Claude. The owner delegated this prediction ("go with recommended").
+- **Question:** With 32-thread warps and K = 4 persistent warps, idle lanes refill only when at least N lanes are idle (or when no active lane remains, or when fewer than N pixels remain), paying c_setup once per refill event. For N in {4, 8, 16}, in both row-major and 8x4-tile fetch order, what is the best speedup over the row-linear warp-32 baseline, and does it beat the 8x4-tile baseline (1.12x at c_setup = 1, 1.11x at c_setup = 2)?
+- **Metric:** total slots (loop + setup), same definitions as P-004 (`model/analytic/README.md`).
+- **Prediction:** best at **N = 8**, about **1.20x at c_setup = 1** (beats tiles) and **1.10x at c_setup = 2** (does not beat tiles). Tile fetch order is better than row order by a few percent.
+- **Reasoning:** batching cuts refill events by several times, so setup serialization drops from 46% of warp-iterations to about 10%. The cost is idle lanes while waiting for the batch to fill. With N = 8 the waiting averages about 4 lane-slots, which is small next to the saved setups.
+- **Run:** _pending_
