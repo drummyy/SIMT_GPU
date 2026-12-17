@@ -1,6 +1,6 @@
 # ADR 0002: GPU architecture baseline and modeling plan
 
-- **Status:** **Partially accepted** (2026-12-17). A1 and A3 are accepted with the analytic model results below. A2 and A4–A8 remain Proposed, pending the cycle-level (gem5) stage (rule 8). RTL may depend only on the accepted items.
+- **Status:** **Accepted** (2026-12-17). A1 and A3 were accepted after the analytic model; A2 and A4–A8 were accepted after the cycle-approximate timing model (section "Decisions after the timing model"). The main session decided A2 and A4–A8 under the owner's overnight delegation ("You can make any decisions needed about the specs from now through phase 3 as needed, just go with recommended"); the owner should review them.
 - **Date:** 2026-12-17
 - **Decider:** project owner. The owner accepted the main session's recommendations as a whole ("go with your recommendations"). The owner's own constraint is quoted under Area stance.
 
@@ -55,6 +55,34 @@ RM_BENCH, warp 32 unless stated; speedup = ratio of total slots (loop + setup) t
 - **D2, A1 accepted:** **32-thread warps**, an owner preference made knowing the cost. With the same lanes, narrower warps waste fewer lane slots (90.5% at warp 8 vs 81.0% at warp 32 with tiles); the instruction fetch/decode savings of wider warps are to be quantified at the cycle-model stage.
 - **D3, A3 accepted:** **immediate post-dominator reconvergence stack**, plus **8x4 pixel-tile mapping** of threads to pixels as the default. The mapping is specified as RM-MAP-1 in `docs/spec/raymarch_app.md`, referenced by the launch protocol (LP-RM-3).
 - **D4, software option kept open:** batched-refill persistent threads (N = 8 or 16) need no hardware, so they are not an architecture item. Whether they beat tiles depends on the real cost of the setup path (c_setup = 1 vs 2 in slots), which the cycle model must measure with a new prediction. Tiles and batching combined has not been modelled.
+
+## Timing model results (2026-12-17)
+Model `model/iss/` timing mode (`iss-0.1.0`), assumptions in `model/iss/TIMING.md`; results `model/results/timing_2026-12-17/` (git `e752e96`, clean); predictions P-007…P-012 with outcomes in `docs/predictions_log.md`. Workload RM_BENCH; baseline 8 lanes, 4 warps, 1 core, iterative sqrt unit (L_SQRT 24). Framebuffer hash identical in all 31 runs.
+
+| Configuration | Cycles | Speedup |
+|---|---|---|
+| Baseline 8 lanes / 4 warps / 1 core | 1,836,804 | 1.00 |
+| 16 lanes / 32 lanes | 919,017 / 505,736 | 2.00 / 3.63 |
+| 2 warps / 8 warps per core | 1,839,123 / 1,836,759 | 1.00 / 1.00 |
+| 2 cores / 4 cores | 919,749 / 461,247 | 2.00 / 3.98 |
+| Pipelined instead of iterative sqrt | 1,837,407 | 1.00 |
+| Ideal memory | 1,836,804 | 1.00 |
+| 16 lanes x 8 warps x 4 cores | 230,029 | 7.99 |
+
+Findings:
+- At 8 lanes the core is **issue-bound**: each warp instruction holds the issue port for 4 cycles, which equals the ALU latency, so dependencies, the sqrt unit and memory are fully hidden. Speed scales linearly with total lanes (lanes x cores) until about 32 lanes per core.
+- At 32 lanes per core, warps (2 warps: 2.22x vs 4 warps: 3.63x) and the sqrt unit (L_SQRT 48 iterative: 2.06x) start to matter.
+- Memory is about 0.3% busy; stores are not a bottleneck.
+- 736.8 thread instructions per pixel; SIMD efficiency 82.2%.
+- **Caveat:** fetch, decode and register-file ports are free in the model, and the latencies are placeholders. The model cannot rank "more lanes" against "more cores"; area decides that.
+
+## Decisions after the timing model (main session under the owner's delegation, 2026-12-17)
+- **D5, A2 accepted: 8 lanes per core.** Speed is linear in total lanes, so lanes are an area choice. 8 lanes keeps every latency hidden with few warps, keeps the per-core register-file and multiplier count small, and keeps TAPEOUT_SMALL plausible. More throughput comes from cores (D7). `LANES` stays a parameter (WARP_SIZE / LANES must be an integer).
+- **D6, A4 accepted: 4 resident warps per core.** At 8 lanes 2 warps already suffice in the model, but the model's latencies are placeholders; 4 warps keeps margin if the real ALU or memory latency exceeds 4 cycles, and covers 16-lane configurations. Register-file cost: 4 x 32 threads x 32 regs x 4 B = 16 KiB per core; revisit for TAPEOUT_SMALL once a PDK is chosen. **Design constraint for RTL:** the ALU result latency must stay ≤ WARP_SIZE / LANES cycles (4) for the 8-lane result to hold.
+- **D7, A5 accepted: NUM_CORES is a parameter; TAPEOUT_SMALL = 1, PERF = 4** (about 4x). DV starts at 1 core and also runs 2 cores, so multi-core paths (GR-RUN-6) are covered.
+- **D8, A6 accepted: hardware units.** FXMUL uses each lane's 32x32 multiplier (also used by MUL). FXSQRT/FXRSQRT use one **iterative** unit per core, 8 lanes wide, latency ≤ 24 cycles (≤ 1.00x cost vs pipelined at 8 lanes). A pipelined unit is reconsidered only with more than 16 lanes per core.
+- **D9, A7 accepted as proposed:** on-chip SRAM shared through one arbiter, no GPU data cache, warp store coalescing into 16-byte bursts.
+- **D10, A8 accepted: framebuffer in on-chip RAM** (FB_BASE in the 256 KiB RAM, as in `memory_map.md`). External memory for TAPEOUT_SMALL needs a new ADR if area requires it.
 
 ## Consequences
 - RTL work on the GPU core waits for this ADR to be Accepted with model results attached.
