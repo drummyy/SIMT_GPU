@@ -13,32 +13,32 @@ Format: ID, date, author, question, prediction with reasoning, metric, and run (
 - **Prediction:** **55%** (plausible range 40–70%).
 - **Reasoning:** sky rays exit in a few iterations; ground rays take moderate counts; horizon-grazing and silhouette rays approach 64. Rows that cross the horizon or object edges contain a few long rays that hold whole warps.
 - **Owner's guess (optional):**
-- **Run:** _pending_
+- **Run:** 2026-12-17, analytic model `analytic-0.1.0`, config hash `554e2106...ddbeddb`, git `fbc773a` (working tree dirty: model code not yet committed; to be re-run clean). Results: `model/results/analytic_2026-12-17/`. **Measured 71.8%** on RM_BENCH (RM_DV: 70.5%). **Miss:** above the 55% point prediction and just outside the 40–70% range. The image is about half sky/far-ground MISS rays and half HIT rays, with a mean of 14.2 iterations, and neighbouring pixels in a row usually need similar counts, so fewer warps are held by long outliers than assumed.
 
 ## P-002: Effect of warp width
 - **Date / author:** 2026-12-17, Claude.
 - **Question:** Same metric as P-001, for 16- and 8-thread warps (row-linear).
 - **Prediction:** **62%** at 16 and **70%** at 8. Each halving gains about 7–8 points.
 - **Reasoning:** narrower warps contain fewer outliers, but neighbouring pixels are correlated, so the gain is moderate.
-- **Run:** _pending_
+- **Run:** 2026-12-17, same run as P-001. **Measured 80.3% at 16 and 90.5% at 8** (RM_BENCH; RM_DV: 70.7% and 78.3%). **Miss** on the absolute values (both about 18–20 points above the prediction, which carried over P-001's low base). The gain per halving was +8.5 and +10.2 points, close to or slightly above the predicted 7–8.
 
 ## P-003: Effect of 2D tile mapping
 - **Date / author:** 2026-12-17, Claude.
 - **Question:** For 32-thread warps, does an 8x4 pixel tile beat a 32x1 row segment?
 - **Prediction:** Yes, by **+3 to +5 points** of SIMD efficiency.
 - **Reasoning:** the step count varies mostly with screen y (the horizon) and near silhouettes. A compact tile spans fewer distinct situations than a long row.
-- **Run:** _pending_
+- **Run:** 2026-12-17, same run as P-001. RM_BENCH: 32x1 71.8%, 16x2 76.9%, **8x4 81.0% (+9.2 points)**, i.e. 1.12x fewer total slots at c_setup = 1. **Direction hit, magnitude miss** (about twice the predicted gain). On RM_DV the effect reverses: 8x4 gives 63.6% vs 70.5% for rows (−6.9 points). At 32x32 an 8x4 tile covers 1/8 of the image width, so tiles straddle the objects' silhouettes more often than rows do; the RM_DV mapping result should not be used to choose the mapping.
 
 ## P-004: Software persistent threads
 - **Date / author:** 2026-12-17, Claude.
 - **Question:** With 32-thread warps where a lane that finishes fetches the next pixel (setup cost = 1 loop iteration, serialized when any lane in the warp fetches), what is the SIMD efficiency, and what is the speedup over P-001's baseline?
 - **Prediction:** efficiency **80%**, speedup **about 1.4x** over baseline. At setup cost = 2 iterations, about 1.25x.
 - **Reasoning:** idle lanes are refilled. The cost is the divergent setup path every time some lane fetches, which happens often with 32 lanes.
-- **Run:** _pending_
+- **Run:** 2026-12-17, same run as P-001 (K = 4, model definitions in `model/analytic/README.md`). RM_BENCH, row-major order: SIMD efficiency (loop slots only) **99.7%**, but some lane fetches in 46% of warp-iterations, so setup slots are 3342 against 7281 loop slots. Speedup over the row-linear Wt = 32 baseline: **0.999x at c_setup = 1 and 0.797x at c_setup = 2** (8x4 tile order: 0.991x / 0.787x). **Miss** on both numbers: loop-slot efficiency is higher than predicted, but there is no speedup, because the serialized setup path is paid on almost half of all warp-iterations and cancels the gain. The 8x4 tile baseline with no persistent threads (1.12x / 1.11x) beats this scheme.
 
 ## P-005: Is hardware compaction worth an ADR?
 - **Date / author:** 2026-12-17, Claude.
 - **Question:** Does an idealised hardware compaction (active threads at the same PC regrouped across warps with no overhead) exceed 1.3x over baseline + persistent threads (the ADR 0002 threshold)?
 - **Prediction:** **No.** The ideal bound is about 1.15x over persistent threads, below the threshold.
 - **Reasoning:** after persistent threads, the remaining loss is mostly setup-path serialization and the tail at the end of the image, which compaction only partly removes.
-- **Run:** _pending_
+- **Run:** 2026-12-17, same run as P-001 (R = 4 warps per group, c_setup once per group). RM_BENCH, ideal compaction (8x4 order) over the best persistent-threads result: **1.27x at c_setup = 1, 1.65x at c_setup = 2** (row order: 1.24x / 1.61x). **Miss:** the value is higher than the predicted 1.15x, and at c_setup = 2 the result is above the 1.3x threshold. The reasoning failed because persistent threads gave no speedup over the baseline (P-004), so compaction is measured against a weak reference. Against the best software-only option measured (reconvergence stack with the 8x4 tile mapping, no persistent threads), ideal compaction gives **1.13x (c_setup = 1) and 1.18x (c_setup = 2)**, below the threshold. Which reference the ADR 0002 threshold means is for the owner to decide.

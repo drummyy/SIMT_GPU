@@ -1,0 +1,8 @@
+model_version=analytic-0.1.0
+spec=raymarch_app.md;fixed_point.md
+sizes_log2w=7,5
+baseline_row_warp_widths=8,16,32
+tile_mappings_wt32=32x1,16x2,8x4;tile_order=row-major tiles, row-major pixels in tile
+c_setup=1,2
+persistent_threads=wt32,K=4,orders=row-major|tile8x4,round-robin,lane-order fetch
+compaction=wt32,R=4,orders=row-major|tile8x4,c_setup once per group
