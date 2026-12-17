@@ -34,8 +34,11 @@ was written.
 
 ## Provenance
 
-- Renderer git commit (HEAD when rendered): `0d5eb875a0b15e7948d9f90d9f98fc4e5890894a` (branch `setup/subagents`)
-- Uncommitted renderer changes at render time: yes: model/reference/ has uncommitted changes relative to this commit
+- Renderer git commit (HEAD when rendered): `31281f87b1afa0d2fb098b4778150a8fcc2028c6` (branch `setup/subagents`)
+- Uncommitted renderer changes at render time: no
+  (checked with `git status` over the renderer sources only: Makefile,
+  include/, src/, tools/, scripts/, tests/; candidates/, which the render
+  step rewrites, and build/ are excluded)
 - Renderer source digest (sha256 of Makefile, include/*.hpp, src/*.cpp,
   tools/*.cpp concatenated): `83deb86cffc26d293bd65d4c0d97fc2413879bcf13b644cedbe01e0ff862f761`
 - Compiler: g++ (GCC) 16.2.1 20260810
@@ -52,9 +55,10 @@ was written.
 `git log --format='%h %ad %s' --date=short -- docs/spec/raymarch_app.md`:
 
 ```
+3dcb4cb 2026-12-17 Add GPU ISA, memory map, register map and launch protocol specs
 801fc36 2026-12-17 raymarch_app.md: close open items (hash files, float renderer, sizes)
 64d1cff 2026-12-17 Add ray-marcher application spec
 ```
 
 Spec working-tree status at render time:
-` M docs/spec/raymarch_app.md ` (empty = clean)
+`` (empty = clean)
