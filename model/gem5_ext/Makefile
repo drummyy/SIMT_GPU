@@ -3,6 +3,11 @@
 #   make gem5    build gem5 (pinned commit, ADR 0001) with this extension (EXTRAS)
 #                into build/RISCV/gem5.opt. The pinned install is not modified.
 #                A full build takes a long time; later builds are incremental.
+#   make soc-check   G3: controller images (GPU launch and CPU-only, RV32I and
+#                    RV32IM, RM_DV) on the gem5 SoC give the golden framebuffer;
+#                    controller bus-rules test. Builds the images it needs.
+#   make crosscheck OUT=DIR   G4: gem5 direct mode vs ISS timing mode (RM_DV,
+#                    RM_BENCH; 1% tolerance, ADR 0003 section 3), results in DIR.
 #   make smoke   G1 smoke test: RV32 bare-metal boot, Zicntr, EXTRAS SimObject,
 #                MMIO on the shared bus, on MinorCPU and TimingSimpleCPU, plus a
 #                known-failing variant that must fail with code 6.
@@ -21,7 +26,32 @@ GEM5_RUN  := PYTHONPATH=$(VENV_SITE) $(GEM5)
 SMOKE_BAD := $(HERE)/smoke/build/smoke_bad_instret.elf
 SMOKE_CC  := riscv64-elf-gcc -march=rv32i_zicsr_zicntr -mabi=ilp32 -nostdlib -nostartfiles
 
-.PHONY: gem5 smoke
+.PHONY: gem5 smoke soc-check crosscheck images
+
+TESTS_CC  := riscv64-elf-gcc -march=rv32i_zicsr_zicntr -mabi=ilp32 -nostdlib -nostartfiles \
+             -Wl,--no-warn-rwx-segments -T $(HERE)/tests/link.ld
+$(HERE)/tests/build/soc_bus_good.elf: $(HERE)/tests/soc_bus.S $(HERE)/tests/link.ld
+	@mkdir -p $(dir $@)
+	$(TESTS_CC) $< -o $@
+$(HERE)/tests/build/soc_bus_bad.elf: $(HERE)/tests/soc_bus.S $(HERE)/tests/link.ld
+	@mkdir -p $(dir $@)
+	$(TESTS_CC) -DSOC_BUS_EXPECT_ID=0x54534D55 $< -o $@
+
+# Kernel and controller images (built by their own Makefiles; not edited here).
+images:
+	$(MAKE) --no-print-directory -C $(ROOT)/kernels
+	$(MAKE) --no-print-directory -C $(ROOT)/model/iss
+	$(MAKE) --no-print-directory -C $(ROOT)/sw/controller all
+	$(MAKE) --no-print-directory -C $(ROOT)/sw/controller gpu KERNEL_BIN=$(ROOT)/kernels/build/raymarch/raymarch.bin
+
+soc-check: images $(HERE)/tests/build/soc_bus_good.elf $(HERE)/tests/build/soc_bus_bad.elf
+	@if [ ! -x $(GEM5) ]; then echo "soc-check: $(GEM5) not built; run 'make gem5' first"; exit 2; fi
+	$(HERE)/scripts/soc_check.sh $(HERE)/build/soc_check
+
+crosscheck: images
+	@if [ ! -x $(GEM5) ]; then echo "crosscheck: $(GEM5) not built; run 'make gem5' first"; exit 2; fi
+	@if [ -z "$(OUT)" ]; then echo "crosscheck: set OUT=<results dir>"; exit 2; fi
+	$(HERE)/scripts/crosscheck.sh $(OUT)
 
 gem5:
 	cd $(GEM5_SRC) && scons $(GEM5) EXTRAS=$(HERE)/src --ignore-style -j$(GEM5_JOBS)

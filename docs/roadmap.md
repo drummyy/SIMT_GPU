@@ -40,9 +40,10 @@ Runs in parallel with verification.
 - ⬜ Controller core block spec (gives the MinorCPU parameters, ADR 0003 Q2)
 - ⬜ ADR 0002 wording updated: line 28 (A7 "gem5 stage") and line 36 (modelling plan step 2) point to ADR 0003
 - ✅ G1 Smoke test (`make gem5-smoke`, after `make -C model/gem5_ext gem5`): RV32 bare-metal boot (profile RVI20U32), Zicntr (instret delta exact), `EXTRAS` build into `model/gem5_ext/build/`, MMIO device at GPU_BASE; MinorCPU and TimingSimpleCPU; known-failing variant fails as intended
-  - Carried to G3: controller images end through `tohost` in RAM (MM-SIM-2/3), which gem5 does not watch; MM-ACC-1 (unmapped read 0, write ignored) is not gem5's default and is untested
+  - Carried to G3 and done there: `tohost` monitor (MM-SIM-2/3); MM-ACC-1 responder, tested
 - ✅ G2 ISS refactor: RAM backend (`RamBackend`) and externally timed mode (`Gpu::set_external`); 8 new tests; `make model-test` and `make kernel-check` pass; timing-mode cycles identical before and after
-- ⬜ G3 GPU SimObject (`model/gem5_ext/`), controller CPU and shared memory system; framebuffer hashes match goldens
+- ✅ G3 GPU model (`TinySimtGpu`, ISS execution, TIMING.md issue logic, RAM traffic as gem5 requests), MinorCPU controller, one shared bus and RAM, `tohost` monitor, MM-ACC-1 responder; `make gem5-check`: controller GPU and CPU-only images (RV32I, RV32IM, RM_DV) give the golden framebuffer; bus-rules test with a known-failing variant
+  - Device space (everything outside RAM) is uncacheable and strictly ordered for the controller (gem5 PMA checker); without it MinorCPU forwarded a store to a later load of the same unmapped address
 - ⬜ G4 Cross-check: ISS-matched gem5 config against ISS timing mode on RM_DV and RM_BENCH
 - ⬜ G5 Re-validate ADR 0002 on gem5, predictions first: A7 → A5 → A4 → A6 (uncalibrated)
 - ⬜ G6 Calibration against RTL (CAL-1..CAL-10; needs phase 5 RTL); calibrated model version tagged
