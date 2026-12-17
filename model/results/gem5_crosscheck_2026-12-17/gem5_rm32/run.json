@@ -1,0 +1,86 @@
+{
+  "config": {
+    "clock_hz": 100000000,
+    "config_script_sha256": "05c259b560846300ea4a6faa6d06647cfbc9480cee9d7cbc7d9706b0fe4acfe0",
+    "isa": null,
+    "mode": "direct",
+    "overrides": [],
+    "params": {
+      "ARG_BASE": 2147680256,
+      "BURST_BYTES": 16,
+      "BURST_CYCLES": 1,
+      "FB_BASE": 2147614720,
+      "GPU_BASE": 536870912,
+      "GPU_ID": 1414745428,
+      "GPU_VERSION": 65536,
+      "GPU_WINDOW": 4096,
+      "IMEM_BASE": 1073741824,
+      "IMEM_SIZE": 16384,
+      "LANES": 8,
+      "L_ALU": 4,
+      "L_BRANCH": 2,
+      "L_MEM": 2,
+      "L_MUL": 6,
+      "L_SQRT": 24,
+      "MEM_QUEUE_BURSTS": 8,
+      "NUM_CORES": 1,
+      "RAM_BASE": 2147483648,
+      "RAM_SIZE": 262144,
+      "SQRT_UNIT": "iterative",
+      "STACK_DEPTH": 8,
+      "T_DISPATCH": 1,
+      "WARPS_PER_CORE": 4,
+      "WARP_SIZE": 32
+    },
+    "rm": 32
+  },
+  "exit": {
+    "cause": "tinysimt gpu done",
+    "code": 0,
+    "cycles": 143130
+  },
+  "gpu": {
+    "exec": {
+      "simd_efficiency": 0.6528075297,
+      "thread_instructions": 746018,
+      "warp_instructions": 35712
+    },
+    "launch": {
+      "cycles": 143130,
+      "err_code": 0,
+      "err_pc": 0,
+      "err_warp": 0,
+      "index": 1,
+      "status": 2
+    },
+    "timing": {
+      "busy": 107136,
+      "issue": 35712,
+      "load_bursts": 96,
+      "load_latency_sum": 308,
+      "loads": 96,
+      "stall_control": 1,
+      "stall_dependency": 255,
+      "stall_memory": 0,
+      "stall_no_warp": 11,
+      "stall_unit": 15,
+      "store_bursts": 256
+    }
+  },
+  "provenance": {
+    "binaries": {
+      "kernel": {
+        "file": "/home/benjamin/projects/personal/SIMT_GPU/kernels/build/raymarch/raymarch.bin",
+        "sha256": "fe5b5fda75a5dda9ca42243d44dbebe1c2837f16888468a56305e20e49565d3a"
+      }
+    },
+    "calibrated": false,
+    "config_hash": "cf35a6470da2cf42e6655b079eba6f6961164556e9a01744342a3d02fcd5392e",
+    "controller_timing": null,
+    "gem5_version": "v26.0.0.0 fed0e07e930fecf1e73dce94dd44e69a5bf70c46",
+    "git_commit": "c73d1611a959e6f867881604485cdfa1c4ed8525",
+    "git_dirty": "no",
+    "iss_version": "iss-0.1.0",
+    "model_version": "gem5ext-0.1.0"
+  }
+}

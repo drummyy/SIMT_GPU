@@ -44,7 +44,7 @@ Runs in parallel with verification.
 - ✅ G2 ISS refactor: RAM backend (`RamBackend`) and externally timed mode (`Gpu::set_external`); 8 new tests; `make model-test` and `make kernel-check` pass; timing-mode cycles identical before and after
 - ✅ G3 GPU model (`TinySimtGpu`, ISS execution, TIMING.md issue logic, RAM traffic as gem5 requests), MinorCPU controller, one shared bus and RAM, `tohost` monitor, MM-ACC-1 responder; `make gem5-check`: controller GPU and CPU-only images (RV32I, RV32IM, RM_DV) give the golden framebuffer; bus-rules test with a known-failing variant
   - Device space (everything outside RAM) is uncacheable and strictly ordered for the controller (gem5 PMA checker); without it MinorCPU forwarded a store to a later load of the same unmapped address
-- ⬜ G4 Cross-check: ISS-matched gem5 config against ISS timing mode on RM_DV and RM_BENCH
+- ✅ G4 Cross-check (`make -C model/gem5_ext crosscheck OUT=...`): gem5 direct mode vs ISS timing mode, RM_DV 143,130 vs 143,119 (+0.008%), RM_BENCH 1,832,748 vs 1,832,737 (+0.0006%), all framebuffers golden; `model/results/gem5_crosscheck_2026-12-17/` (git c73d161, clean)
 - ⬜ G5 Re-validate ADR 0002 on gem5, predictions first: A7 → A5 → A4 → A6 (uncalibrated)
 - ⬜ G6 Calibration against RTL (CAL-1..CAL-10; needs phase 5 RTL); calibrated model version tagged
 - ⬜ G7 Phase 6 CPU-vs-GPU timing (RV32I, RV32IM, GPU) from calibrated gem5, for configurations not built in RTL (RTL-built configurations are measured on RTL, ADR 0003 section 4a)

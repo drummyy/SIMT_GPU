@@ -1,0 +1,6 @@
+G4 cross-check (ADR 0003 section 3): gem5 direct mode vs ISS timing mode
+git c73d1611a959e6f867881604485cdfa1c4ed8525 dirty=no; gem5 v26.0.0.0 fed0e07e930fecf1e73dce94dd44e69a5bf70c46
+kernel sha256 fe5b5fda75a5dda9ca42243d44dbebe1c2837f16888468a56305e20e49565d3a; tolerance 1%
+RM W=32: ISS CYCLES=143119 gem5 CYCLES=143130 diff=0.0077%; fb ISS golden, gem5 golden: PASS
+RM W=128: ISS CYCLES=1832737 gem5 CYCLES=1832748 diff=0.0006%; fb ISS golden, gem5 golden: PASS
+crosscheck: PASS

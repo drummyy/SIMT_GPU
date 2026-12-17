@@ -1,0 +1,5 @@
+{
+  "launch": {"index": 1, "status": 2, "err_code": 0, "err_pc": 0, "err_warp": 0, "cycles": 143130},
+  "exec": {"warp_instructions": 35712, "thread_instructions": 746018, "simd_efficiency": 0.6528075297},
+  "timing": {"issue": 35712, "busy": 107136, "stall_control": 1, "stall_dependency": 255, "stall_unit": 15, "stall_memory": 0, "stall_no_warp": 11, "load_bursts": 96, "store_bursts": 256, "loads": 96, "load_latency_sum": 308}
+}
