@@ -6,7 +6,8 @@ needed, just go with recommended"). The owner did not decide these items
 personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
 open items resolved (tohost/fromhost, size constraints, controller IMEM and
 unmapped accesses, RAM access during a launch, normative parameters); silicon boot
-deferred.
+deferred. Revision of 2026-12-17 (same delegation): IMEM_SIZE is readable by
+software at GPU register offset 0x00C (`gpu_regs.md` REG-IMEM-1).
 
 One physical address space, shared by the RV32I/RV32IM controller and the GPU
 (CLAUDE.md: "one memory system"). Related specs: `gpu_isa.md` (ISA-*),
@@ -24,7 +25,7 @@ model's parameter file must use them (checked by the owners of those files).
 | GPU_BASE | 0x2000_0000 | fixed address |
 | GPU_WINDOW | 0x0000_1000 (4 KiB) | fixed size |
 | IMEM_BASE | 0x4000_0000 | fixed address |
-| IMEM_SIZE | default 0x0000_4000 (16 KiB); a power of two, >= 0x0000_1000 (MM-IMEM-5) | `tinysimt_pkg` parameter |
+| IMEM_SIZE | default 0x0000_4000 (16 KiB); a power of two, >= 0x0000_1000 (MM-IMEM-5) | `tinysimt_pkg` parameter; readable at GPU_BASE + 0x00C (REG-IMEM-1) |
 | FB_BASE | 0x8002_0000 | software convention (section 4) |
 | ARG_BASE | 0x8003_0000 | software convention (section 4) |
 

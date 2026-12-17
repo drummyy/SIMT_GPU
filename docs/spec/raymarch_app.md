@@ -7,7 +7,8 @@ hash format, float renderer role, permitted image sizes, framebuffer base addres
 as a dependency) as recommended (owner decisions 2026-12-17). Change of 2026-12-17,
 decided by the main session under the owner's delegation of 2026-12-17: added
 RM-MAP-1 (GPU 8x4-tile pixel mapping, ADR 0002 D3), resolved RM-FB-3 to
-FB_BASE = 0x8002_0000, and updated RM-ROLE-4 and the Dependencies. This is the specification of the fixed-point (Q16.16)
+FB_BASE = 0x8002_0000, and updated RM-ROLE-4 and the Dependencies. Revision of
+2026-12-17 (same delegation): Dependencies now cite LP-TIME-0..6. This is the specification of the fixed-point (Q16.16)
 signed-distance-field ray marcher that runs on the GPU and on the controller CPU
 and must produce bit-identical images on both.
 
@@ -184,7 +185,7 @@ W; it relies on W <= 128 for the bound 127 and on W dividing 2^16 for exactness.
 - Framebuffer base address (RM-FB-3): FB_BASE = 0x8002_0000, `memory_map.md`
   MM-SW-2.
 - Launch parameters, argument block and timing (RM-ROLE-4): `launch_protocol.md`
-  LP-RM-1..5 and LP-TIME-0..4 (LP-TIME-4 is the CPU ray marcher's timed region).
+  LP-RM-1..5 and LP-TIME-0..6 (LP-TIME-4 is the CPU ray marcher's timed region).
 - GPU instructions used by the kernel: `gpu_isa.md`.
 
 ## 10. Open items

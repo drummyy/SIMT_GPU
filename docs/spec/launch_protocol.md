@@ -5,7 +5,10 @@ Status: Decided by the main session under the owner's delegation of 2026-12-17
 needed, just go with recommended"). The owner did not decide these items
 personally. First version, 2026-12-17. Revision of 2026-12-17 (same delegation):
 open items resolved (cycle measurement, CPU timed region, ray-marcher kernel
-location, single clock domain, access during a launch).
+location, single clock domain, access during a launch). Revision of 2026-12-17
+(same delegation): controller must implement Zicsr/Zicntr; "immediately
+before/after" defined; skipped IMEM load reported as 0; ERROR may come from the
+DONE-observing read.
 
 How the controller runs a GPU kernel, what ordering the SoC guarantees, how warps
 are dispatched, how GPU time is measured, and the ray-marcher launch. Related
@@ -23,7 +26,7 @@ specs: `gpu_isa.md` (ISA-*), `memory_map.md` (MM-*), `gpu_regs.md` (REG-*),
 | LP-STEP-5 | Execute FENCE. |
 | LP-STEP-6 | Write CTRL with bit 0 (START) = 1 (REG-CTRL-1). |
 | LP-STEP-7 | Poll STATUS until DONE = 1. |
-| LP-STEP-8 | If STATUS.ERROR = 1, read ERR_CODE, ERR_PC and ERR_WARP. RAM results of a faulted launch are undefined (ISA-FAULT-4). |
+| LP-STEP-8 | If STATUS.ERROR = 1, read ERR_CODE, ERR_PC and ERR_WARP. ERROR may be taken from the same STATUS read that observed DONE = 1: ERROR is set together with DONE (REG-STATUS-1, REG-STATUS-3), so that read already holds the final ERROR value. RAM results of a faulted launch are undefined (ISA-FAULT-4). |
 | LP-STEP-9 | Only then read the results from RAM. |
 
 ## 2. Ordering guarantees the SoC must provide
@@ -47,9 +50,11 @@ specs: `gpu_isa.md` (ISA-*), `memory_map.md` (MM-*), `gpu_regs.md` (REG-*),
 
 | ID | Rule |
 |---|---|
-| LP-TIME-0 | **Cycle counter.** Controller cycles are read from the RISC-V `cycle` counter of the controller core (`rdcycle` / `rdcycleh`), with the HI-LO-HI rule: read `cycleh`, then `cycle`, then `cycleh` again, and repeat if the two `cycleh` values differ. If the controller core lacks this counter, the testbench supplies an equivalent count of the same clock (REG-CLK-1); every result records which source was used. An interval is reported as cycle(read after) - cycle(read before), with no correction for the cost of the reads. |
-| LP-TIME-1 | **GPU time** = cycle(read after) - cycle(read before), where the "before" read is made immediately before the first store of LP-STEP-3 and the "after" read immediately after the load in LP-STEP-7 that observes DONE = 1. It therefore includes argument setup, register programming, the FENCE, the launch and the polling overhead. |
-| LP-TIME-2 | The IMEM load time (LP-STEP-2, a before read immediately before the first IMEM store and an after read immediately after the last) is reported separately, and also as part of a second figure, "GPU time including kernel load" (before read immediately before LP-STEP-2, after read as in LP-TIME-1). |
+| LP-TIME-0 | **Cycle counter.** The controller core must implement Zicsr and Zicntr (including the `cycle` and `instret` counters, with `cycleh` and `instreth` on RV32). Controller cycles are read from `cycle` (`rdcycle` / `rdcycleh`) with the HI-LO-HI rule: read `cycleh`, then `cycle`, then `cycleh` again, and repeat if the two `cycleh` values differ. Only if the controller core does not implement the counter does the testbench supply an equivalent count of the same clock (REG-CLK-1); every result records which source was used. An interval is reported as cycle(read after) - cycle(read before), with no correction for the cost of the reads. |
+| LP-TIME-5 | The software base ISA stays rv32i / rv32im (CLAUDE.md). Spike treats the counters as a separate extension, so Spike must be run with `_zicntr` in `--isa` (for example `rv32i_zicntr`, `rv32im_zicntr`). |
+| LP-TIME-6 | "Immediately before" a point means that no instruction lies between the completion of the before-read sequence (LP-TIME-0) and that point. "Immediately after" a load means that only the polling loop's own exit control flow (the conditional branch on the observed DONE bit) lies between that load and the start of the after-read sequence. For other end points ("immediately after the last store") nothing lies between the store and the after-read sequence. |
+| LP-TIME-1 | **GPU time** = cycle(read after) - cycle(read before), where the "before" read is made immediately before the first store of LP-STEP-3 and the "after" read immediately after the load in LP-STEP-7 that observes DONE = 1 (LP-TIME-6). It therefore includes argument setup, register programming, the FENCE, the launch and the polling overhead. |
+| LP-TIME-2 | The IMEM load time (LP-STEP-2, a before read immediately before the first IMEM store and an after read immediately after the last) is reported separately, and also as part of a second figure, "GPU time including kernel load" (before read immediately before LP-STEP-2, after read as in LP-TIME-1). If LP-STEP-2 is skipped, the IMEM load time is reported as 0. |
 | LP-TIME-3 | CYCLES_LO/HI (REG-CYC-1) is a secondary, GPU-internal figure, used for model/RTL correlation. It is not the GPU time of a CPU-vs-GPU comparison. |
 | LP-TIME-4 | **CPU-only ray marcher time** = cycle(read after) - cycle(read before), where the "before" read is made immediately before the computation of the first pixel and the "after" read immediately after the last framebuffer store. Nothing else is inside the timed region. RV32I and RV32IM builds are timed and reported separately. |
 

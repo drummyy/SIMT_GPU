@@ -6,7 +6,9 @@ comparisons, shifts, conversions, min/max/clamp, compound expressions, flags and
 the overflow definition for the reference renderer; (3) shift amounts outside
 0..31, fxclamp with lo > hi, and fxsqrt/fxrsqrt; (4) fxrsqrt(0) as a reference
 renderer error event; (5) FX-EXPR-1 scoped to Q16.16-valued results, and FX-APP-1
-extended to FX-APP-5 / FX-APP-6 events. No open items remain. Source of truth for Q16.16
+extended to FX-APP-5 / FX-APP-6 events. Revision of 2026-12-17, decided by the
+main session under the owner's delegation of 2026-12-17: FX-APP-7 defines the
+"first event" order for FX-APP-2/5/6 reporting (diagnostics only). No open items remain. Source of truth for Q16.16
 arithmetic in the GPU, the RV32I/RV32IM controller software, the C++ ISS and the
 host fixed-point reference renderer. These are written independently and must
 produce bit-identical results, so every operation below is defined mathematically
@@ -274,11 +276,12 @@ fxrsqrt examples (r = result; check r^2 * a <= 2^48 = 281474976710656 < (r+1)^2 
 | ID | Rule |
 |---|---|
 | FX-APP-1 | Because add, subtract, multiply, negate, absolute value, left shift and int-to-fixed conversion wrap, every application spec (for example `raymarch_app.md`) must choose its value ranges (scene bounds, distances, intermediate quantities) and its logic so that, in normal operation, no overflow (FX-APP-3), no negative fxsqrt/fxrsqrt input (FX-APP-5) and no fxrsqrt(0) (FX-APP-6) occurs. The bounds themselves are defined in the application spec, not here. |
-| FX-APP-2 | The host fixed-point reference renderer detects every overflow (FX-APP-3). On the first overflow it stops with a failure and reports the pixel coordinates, the operation and its operands. |
+| FX-APP-2 | The host fixed-point reference renderer detects every overflow (FX-APP-3). On the first overflow (order defined by FX-APP-7) it stops with a failure and reports the pixel coordinates, the operation and its operands. |
 | FX-APP-3 | An overflow is any operation whose exact mathematical result before wrap32 lies outside [-2^31, 2^31 - 1]. This includes fxneg(0x80000000), fxabs(0x80000000), fxshl overflow and fxfromint overflow. fxdiv is excluded (the ray marcher does not use it, FX-DIV-6). |
 | FX-APP-4 | An image whose reference render had an overflow (FX-APP-3), a negative-root event (FX-APP-5) or an rsqrt-of-zero event (FX-APP-6) cannot be used as a golden image. |
 | FX-APP-5 | A call of fxsqrt or fxrsqrt with a negative input (a < 0) is an error event for the host fixed-point reference renderer. It is handled like an overflow under FX-APP-2: on the first such event the renderer stops with a failure and reports the pixel coordinates, the operation and its operand. |
 | FX-APP-6 | A call of fxrsqrt with input a = 0 is an error event for the host fixed-point reference renderer, handled exactly as in FX-APP-5 (stop with a failure on the first such event; report pixel coordinates, operation and operand). Rationale: in the ray marcher it arises only from normalizing a zero-length vector, which application specs must rule out. This rule does not change the result value: fxrsqrt(0) = 0x7FFFFFFF (FX-RSQRT-2) in all other implementations, and no flag is set (FX-FLAG-1). |
+| FX-APP-7 | "First" in FX-APP-2, FX-APP-5 and FX-APP-6 means first in this order: pixels are processed in row-major order (row j outer, column i inner); within a pixel, operations are evaluated in the application spec's sequence of steps, and within one expression innermost operations first, then left to right in the written grouping. The first event in that order is the one reported. This order affects diagnostics only, never any pixel value. |
 
 ## 15. Open items
 
