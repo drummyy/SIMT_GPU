@@ -12,6 +12,7 @@
 #define GPU_REG_ID 0x000u          /* RO */
 #define GPU_REG_VERSION 0x004u     /* RO */
 #define GPU_REG_CONFIG 0x008u      /* RO */
+#define GPU_REG_IMEM_SIZE 0x00Cu   /* RO, IMEM size in bytes (REG-IMEM-1) */
 #define GPU_REG_CTRL 0x010u        /* WO */
 #define GPU_REG_STATUS 0x014u      /* RO */
 #define GPU_REG_ERR_CODE 0x018u    /* RO */
@@ -32,6 +33,10 @@
 #define GPU_CONFIG_WARPS_PER_CORE(c) (((c) >> 8) & 0xFFu)
 #define GPU_CONFIG_LANES(c) (((c) >> 16) & 0xFFu)
 #define GPU_CONFIG_WARP_SIZE(c) (((c) >> 24) & 0xFFu)
+
+/* IMEM_SIZE sanity bound (REG-IMEM-1, MM-IMEM-5): a power of two, at least
+ * 0x00001000. The value itself is only ever taken from the register. */
+#define GPU_IMEM_SIZE_MIN 0x00001000u
 
 /* CTRL fields (REG-CTRL-1) */
 #define GPU_CTRL_START (1u << 0)

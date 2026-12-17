@@ -4,10 +4,10 @@
  * Every value here mirrors docs/spec/memory_map.md section 1 (parameters) and
  * section 4 (software layout). Do not add values that are not in the spec.
  *
- * RAM_SIZE and IMEM_SIZE are tinysimt_pkg build parameters (MM-RAM-5,
- * MM-IMEM-5); software cannot discover them at run time (CONFIG does not report
- * them, gpu_regs.md REG-CFG-1), so the spec defaults are used unless the build
- * overrides them with -DTINYSIMT_RAM_SIZE=... / -DTINYSIMT_IMEM_SIZE=....
+ * RAM_SIZE is a tinysimt_pkg build parameter (MM-RAM-5) that software cannot
+ * read, so the spec default is used unless the build overrides it with
+ * -DTINYSIMT_RAM_SIZE=.... IMEM_SIZE (MM-IMEM-5) is NOT a compile-time constant
+ * here: the driver reads it from the GPU register IMEM_SIZE (REG-IMEM-1).
  */
 #ifndef TINYSIMT_MAP_H
 #define TINYSIMT_MAP_H
@@ -20,9 +20,6 @@
 #define TINYSIMT_GPU_BASE 0x20000000u   /* MM-REG-1 */
 #define TINYSIMT_GPU_WINDOW 0x00001000u /* MM-REG-1 */
 #define TINYSIMT_IMEM_BASE 0x40000000u  /* MM-IMEM-1 */
-#ifndef TINYSIMT_IMEM_SIZE
-#define TINYSIMT_IMEM_SIZE 0x00004000u /* default, MM-IMEM-5 */
-#endif
 
 /* memory_map.md section 4 (software convention) */
 #define TINYSIMT_FB_BASE 0x80020000u  /* MM-SW-2, RM-FB-3 */

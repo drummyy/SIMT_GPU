@@ -31,10 +31,11 @@ struct gpu_launch_params {
 };
 
 /* Driver return codes (software only; not hardware values). */
-#define GPU_LAUNCH_OK 0    /* launch ended with DONE = 1, ERROR = 0 */
-#define GPU_LAUNCH_FAULT 1 /* launch ended with ERROR = 1; err_* valid */
-#define GPU_LAUNCH_BAD_PARAMS                                                  \
-  2 /* rejected by the driver before touching the GPU */
+#define GPU_LAUNCH_OK 0         /* launch ended with DONE = 1, ERROR = 0 */
+#define GPU_LAUNCH_FAULT 1      /* launch ended with ERROR = 1; err_* valid */
+#define GPU_LAUNCH_BAD_PARAMS 2 /* rejected by the driver before LP-STEP-1 */
+#define GPU_LAUNCH_BAD_IMEM_SIZE                                               \
+  3 /* IMEM_SIZE register outside MM-IMEM-5 bounds; nothing written */
 
 struct gpu_launch_result {
   int32_t rc;        /* GPU_LAUNCH_* */
@@ -44,6 +45,7 @@ struct gpu_launch_result {
   uint32_t err_warp;
   uint32_t counter_source;  /* COUNTER_SRC_* (LP-TIME-0) */
   uint32_t kernel_loaded;   /* 1 if LP-STEP-2 was performed */
+  uint32_t imem_size;       /* IMEM_SIZE register value (0 if not read) */
   uint64_t t_load;          /* LP-TIME-2: IMEM load time (0 if not loaded) */
   uint64_t t_gpu;           /* LP-TIME-1: GPU time */
   uint64_t t_gpu_incl_load; /* LP-TIME-2: GPU time including kernel load */

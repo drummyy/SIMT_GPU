@@ -32,25 +32,35 @@ int32_t gpu_launch(const struct gpu_launch_params *p,
   res->err_code = res->err_pc = res->err_warp = 0;
   res->counter_source = COUNTER_SRC;
   res->kernel_loaded = 0;
+  res->imem_size = 0;
   res->t_load = res->t_gpu = res->t_gpu_incl_load = res->gpu_cycles = 0;
 
   const int load = (p->kernel != 0) && (p->kernel_words != 0);
 
-  /* Driver-side parameter checks (no GPU access): the kernel must fit in IMEM
-   * (MM-IMEM-1) at an aligned offset, and IMEM / argument writes must be
-   * aligned words (MM-IMEM-3, MM-RAM-2). REG-LAUNCH-2 validity of
-   * KERNEL_PC / NUM_THREADS is deliberately left to the hardware, which reports
-   * BAD_LAUNCH; the driver does not pre-empt it. */
-  if (load) {
-    if ((p->imem_offset & 3u) != 0 || p->imem_offset > TINYSIMT_IMEM_SIZE ||
-        p->kernel_words > (TINYSIMT_IMEM_SIZE - p->imem_offset) / 4u) {
-      res->rc = GPU_LAUNCH_BAD_PARAMS;
-      return res->rc;
-    }
-  }
+  /* Driver-side parameter checks, all before LP-STEP-1 and outside every timed
+   * region: the kernel must fit in IMEM (MM-IMEM-1) at an aligned offset, and
+   * IMEM / argument writes must be aligned words (MM-IMEM-3, MM-RAM-2).
+   * REG-LAUNCH-2 validity of KERNEL_PC / NUM_THREADS is deliberately left to
+   * the hardware, which reports BAD_LAUNCH; the driver does not pre-empt it. */
   if (p->num_args != 0 && (p->args == 0 || (p->arg_ptr & 3u) != 0)) {
     res->rc = GPU_LAUNCH_BAD_PARAMS;
     return res->rc;
+  }
+  if (load) {
+    /* REG-IMEM-1: the IMEM size is read from the GPU at run time. Sanity bound
+     * per MM-IMEM-5 (power of two, >= 0x1000); a value outside it means the
+     * register block is absent or broken, and nothing is written to IMEM. */
+    uint32_t imem_size = reg_rd(GPU_REG_IMEM_SIZE);
+    res->imem_size = imem_size;
+    if (imem_size < GPU_IMEM_SIZE_MIN || (imem_size & (imem_size - 1u)) != 0) {
+      res->rc = GPU_LAUNCH_BAD_IMEM_SIZE;
+      return res->rc;
+    }
+    if ((p->imem_offset & 3u) != 0 || p->imem_offset > imem_size ||
+        p->kernel_words > (imem_size - p->imem_offset) / 4u) {
+      res->rc = GPU_LAUNCH_BAD_PARAMS;
+      return res->rc;
+    }
   }
 
   /* LP-STEP-1: wait until STATUS.BUSY = 0. */
