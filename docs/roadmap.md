@@ -35,11 +35,12 @@ Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work la
 Verification setup (xsim capability suite, verification plan, UVM env) → RTL + DV block by block → system results (CPU vs GPU; timing from RTL where the configuration is built, calibrated gem5 otherwise, ADR 0003) → physical design.
 
 ## gem5 track (alongside phase 4; model-engineer lane; ADR 0003)
-Runs in parallel with verification. Nothing here starts until ADR 0003 is accepted.
-- 🔶 ADR 0003 drafted (Proposed); draft defaults for Q1–Q5 recorded, to be reviewed before acceptance
+Runs in parallel with verification.
+- ✅ ADR 0003 accepted (2026-12-17), with the draft defaults for Q1–Q5
 - ⬜ Controller core block spec (gives the MinorCPU parameters, ADR 0003 Q2)
 - ⬜ ADR 0002 wording updated: line 28 (A7 "gem5 stage") and line 36 (modelling plan step 2) point to ADR 0003
-- ⬜ G1 Smoke test: RV32 bare-metal boot, Zicntr, `EXTRAS` build, MMIO device on the shared bus
+- ✅ G1 Smoke test (`make gem5-smoke`, after `make -C model/gem5_ext gem5`): RV32 bare-metal boot (profile RVI20U32), Zicntr (instret delta exact), `EXTRAS` build into `model/gem5_ext/build/`, MMIO device at GPU_BASE; MinorCPU and TimingSimpleCPU; known-failing variant fails as intended
+  - Carried to G3: controller images end through `tohost` in RAM (MM-SIM-2/3), which gem5 does not watch; MM-ACC-1 (unmapped read 0, write ignored) is not gem5's default and is untested
 - ⬜ G2 ISS refactor: external stepping and memory interface; `make model-test` and `make kernel-check` unchanged
 - ⬜ G3 GPU SimObject (`model/gem5_ext/`), controller CPU and shared memory system; framebuffer hashes match goldens
 - ⬜ G4 Cross-check: ISS-matched gem5 config against ISS timing mode on RM_DV and RM_BENCH

@@ -13,10 +13,10 @@ CXX_SRCS := $(shell find $(ROOT)/model $(ROOT)/dv/dpi -path '*/build' -prune -o 
 # Sub-builds that exist so far (added as components land).
 MODEL_DIRS := $(foreach d,model/analytic model/reference model/iss,$(if $(wildcard $(ROOT)/$(d)/Makefile),$(d)))
 
-.PHONY: help lint rtl-build dv-unit dv-system model-test kernel-check regress format
+.PHONY: help lint rtl-build dv-unit dv-system model-test kernel-check regress format gem5-smoke
 
 help:
-	@echo "targets: lint rtl-build dv-unit dv-system model-test kernel-check regress format"
+	@echo "targets: lint rtl-build dv-unit dv-system model-test kernel-check regress format gem5-smoke"
 
 lint:
 	@if [ -z "$(SV_SRCS)" ]; then echo "lint: no SystemVerilog sources under rtl/ or dv/ yet; nothing to lint"; \
@@ -37,6 +37,11 @@ model-test:
 kernel-check:
 	@if [ ! -f $(ROOT)/kernels/Makefile ]; then echo "kernel-check: not available yet (no kernels/Makefile)"; exit 2; fi
 	$(ENV) $(MAKE) --no-print-directory -C $(ROOT)/kernels check
+
+# gem5 platform smoke test (ADR 0003, G1). Needs the extension build:
+# make -C model/gem5_ext gem5 (long; not part of model-test).
+gem5-smoke:
+	$(ENV) $(MAKE) --no-print-directory -C $(ROOT)/model/gem5_ext smoke
 
 format:
 	@if [ -n "$(CXX_SRCS)" ]; then $(ENV) clang-format -i $(CXX_SRCS); fi

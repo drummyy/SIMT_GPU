@@ -1,6 +1,6 @@
 # ADR 0003: gem5 as the performance platform
 
-- **Status:** Proposed (2026-12-17)
+- **Status:** **Accepted** (2026-12-17), with the defaults in "Draft defaults for the former open questions".
 - **Date:** 2026-12-17
 
 ## Context

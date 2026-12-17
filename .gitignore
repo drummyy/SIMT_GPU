@@ -16,3 +16,7 @@ xelab*.log
 webtalk*
 .Xil/
 xcrg_report/
+
+# gem5 extension build (large, generated)
+model/gem5_ext/build/
+model/gem5_ext/smoke/build/
