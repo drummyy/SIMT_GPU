@@ -1,6 +1,6 @@
 # ADR 0002: GPU architecture baseline and modeling plan
 
-- **Status:** Proposed. Pending model results (rule 8). No RTL may depend on this ADR until it is Accepted.
+- **Status:** **Partially accepted** (2026-12-17). A1 and A3 are accepted with the analytic model results below. A2 and A4–A8 remain Proposed, pending the cycle-level (gem5) stage (rule 8). RTL may depend only on the accepted items.
 - **Date:** 2026-12-17
 - **Decider:** project owner. The owner accepted the main session's recommendations as a whole ("go with your recommendations"). The owner's own constraint is quoted under Area stance.
 
@@ -35,6 +35,26 @@ Hardware warp compaction is considered (new ADR) only if the analytic model show
 ## Modeling plan
 1. **Analytic model** (`model/analytic/`, C++): per-pixel loop-iteration counts computed bit-exactly from the spec. From those it computes SIMD efficiency for warp widths 8/16/32, pixel-to-thread mappings (row-linear, 2D tiles) and software persistent threads (with a setup-cost parameter). Predictions P-001…P-005 in `docs/predictions_log.md` were logged before it was run.
 2. **gem5 / cycle model** (later): latency hiding (A4), cores (A5), unit choices (A6), and memory share (A7). These need their own predictions before running.
+
+## Analytic model results (2026-12-17)
+Model `model/analytic/` (`analytic-0.1.0` and `analytic-0.2.0`); results `model/results/analytic_2026-12-17/` (git `073d96e`) and `analytic_2026-12-17b/` (git `d7f58d6`), clean provenance. Predictions P-001…P-006 and their outcomes are in `docs/predictions_log.md` (P-001…P-005 missed, P-006 mostly hit). The baseline, tile and persistent-threads slot counts were independently reproduced by a separate implementation in the main session.
+
+RM_BENCH, warp 32 unless stated; speedup = ratio of total slots (loop + setup) to the row-linear warp-32 baseline:
+
+| Configuration | SIMD efficiency | Speedup c_setup=1 / 2 |
+|---|---|---|
+| Reconvergence stack, row mapping (baseline) | 71.8% | 1.00 / 1.00 |
+| Warp 16 / warp 8, row mapping | 80.3% / 90.5% | not comparable (slots ≠ cycles) |
+| Reconvergence stack, **8x4 tile mapping** | 81.0% | **1.12 / 1.11** |
+| Persistent threads, refill on any idle lane | 99.7% (loop slots) | 1.00 / 0.80 |
+| Persistent threads, **batched refill N=8** (N=16 best at c=2) | n/a | **1.18** / 1.10 |
+| Ideal hardware compaction (R=4, zero overhead) | 86–88% | ≤1.18x over the best software option under either reading |
+
+## Decisions after the analytic model (owner: "go with recommended", 2026-12-17)
+- **D1, threshold reference:** the 1.3x escalation threshold compares against the **best software-only option** measured. Ideal hardware compaction reaches at most about 1.18x over it (1.08x over batched persistent threads at c_setup = 1), so **no hardware compaction**. Under the literal reading (vs batched persistent threads) it also falls short.
+- **D2, A1 accepted:** **32-thread warps**, an owner preference made knowing the cost. With the same lanes, narrower warps waste fewer lane slots (90.5% at warp 8 vs 81.0% at warp 32 with tiles); the instruction fetch/decode savings of wider warps are to be quantified at the cycle-model stage.
+- **D3, A3 accepted:** **immediate post-dominator reconvergence stack**, plus **8x4 pixel-tile mapping** of threads to pixels as the default. The mapping is to be written into the launch protocol spec.
+- **D4, software option kept open:** batched-refill persistent threads (N = 8 or 16) need no hardware, so they are not an architecture item. Whether they beat tiles depends on the real cost of the setup path (c_setup = 1 vs 2 in slots), which the cycle model must measure with a new prediction. Tiles and batching combined has not been modelled.
 
 ## Consequences
 - RTL work on the GPU core waits for this ADR to be Accepted with model results attached.
