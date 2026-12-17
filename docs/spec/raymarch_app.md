@@ -8,7 +8,9 @@ as a dependency) as recommended (owner decisions 2026-12-17). Change of 2026-12-
 decided by the main session under the owner's delegation of 2026-12-17: added
 RM-MAP-1 (GPU 8x4-tile pixel mapping, ADR 0002 D3), resolved RM-FB-3 to
 FB_BASE = 0x8002_0000, and updated RM-ROLE-4 and the Dependencies. Revision of
-2026-12-17 (same delegation): Dependencies now cite LP-TIME-0..6. This is the specification of the fixed-point (Q16.16)
+2026-12-17 (same delegation): Dependencies now cite LP-TIME-0..6. Revision of
+2026-12-17, decided by the main session under the owner's delegation of
+2026-12-17: added RM-ROLE-5 (constant folding of exact operations). This is the specification of the fixed-point (Q16.16)
 signed-distance-field ray marcher that runs on the GPU and on the controller CPU
 and must produce bit-identical images on both.
 
@@ -17,7 +19,8 @@ fxmin, fxmax, fxlt, fxgt, fxsqrt, fxrsqrt, fxshr, fxfromint) and follows FX-EXPR
 to FX-EXPR-3: every operation rounds and wraps individually, the grouping and
 order written here are normative, and no fused, wider or reassociated form is
 allowed. Every Q16.16 constant is raw hex (FX-CONST-1); decimal values in comments
-are informative only. fxdiv is not used anywhere (FX-DIV-6).
+are informative only. fxdiv is not used anywhere (FX-DIV-6). The only permitted
+departure from executing every operation as written is the folding of RM-ROLE-5.
 
 "Integer arithmetic" below means signed 32-bit integer arithmetic on plain
 integers (not Q16.16). Every integer expression in this spec stays far inside the
@@ -171,6 +174,10 @@ W; it relies on W <= 128 for the bound 127 and on W dividing 2^16 for exactness.
 | RM-ROLE-2 | The image of the host fixed-point reference renderer is the golden source, subject to FX-APP-2 and FX-APP-4. |
 | RM-ROLE-3 | The host float renderer uses the same camera, scene, march loop and shading as this spec, computed in IEEE double precision. It is non-normative: it is used only to measure fixed-point error and as a sanity check, is never compared bit-for-bit, and is never a golden source. |
 | RM-ROLE-4 | The mapping of GPU threads to pixels is RM-MAP-1 (section 8). Out of scope for this spec: launch parameters and timing measurement (`launch_protocol.md`, LP-RM-* and LP-TIME-*). |
+| RM-ROLE-5 | **Folding exact operations.** (a) An implementation may replace an operation of sections 2 to 5 by its result only where this spec shows that result to be exact and independent of the varying input. The permitted folds are exactly these two: F1, fxmul(0x00010000, 0x00010000) in RM-CAM-3 replaced by the constant 0x00010000 (B2); F2, fxmul(0x00010000, inv) in RM-CAM-4 replaced by inv, i.e. d.z = inv (note after RM-CAM-4; FX-MUL-1 gives fxmul(0x00010000, x) = x for every 32-bit x). Any other fold requires a spec change that adds it here with its proof. (b) Folding never changes a pixel bit, and an implementation that folds must still give the RM-HASH-1 hash of the golden image. (c) Folding by a compiler or assembler counts as folding. (d) The host fixed-point reference renderer (RM-ROLE-2) folds nothing: it executes every operation as written, so its FX-APP-2/5/6 checks see every operation. (e) In a CPU-vs-GPU comparison, the GPU kernel and the CPU ray marcher (both RV32I and RV32IM builds) apply the same subset of {F1, F2}. (f) Every instruction-count comparison states, for each implementation compared, which of F1 and F2 it folded. |
+
+Informative: on 2026-12-17 the GPU kernel executes F1 and F2 as written (no
+folding), as reported by the main session when RM-ROLE-5 was added.
 
 ## 8. GPU pixel-to-thread mapping
 

@@ -3,7 +3,10 @@
 Status: Decided by the main session under the owner's delegation of 2026-12-17
 ("You can make any decisions needed about the specs from now through phase 3 as
 needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17.
+personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
+main session under the same delegation: stack entries made observable by DV
+(`stack_kind_q`, `stack_pc_q`, `stack_mask_q`, section 7), closing the former open
+item on observing stack entries.
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6.
@@ -108,8 +111,10 @@ Notation for a request transferring in cycle t: `pc` = `req_pc_i`, `L` =
 `req_target_i`, `A` = `req_active_i`, `T` = A & `req_cond_i`, `N` = A & ~`req_cond_i`,
 `d` = the depth of warp `req_warp_i`'s stack before the operation (0..STACK_DEPTH),
 `top` = its top entry when d > 0. "pc + 4" is computed modulo 2^32 (ISA §6). Each
-stack entry is {kind in {SYNC, DIV}, pc: XLEN bits, mask: WARP_SIZE bits}; the
-encoding of kind is internal and not observable.
+stack entry is {kind in {SYNC, DIV}, pc: XLEN bits, mask: WARP_SIZE bits}. Entry
+index 0 is the bottom of the stack; the top entry of a stack of depth d has index
+d - 1. The entries are observable by DV (section 7); the encoding of kind there is
+open item 1.
 
 In every row, the response has `rsp_warp_o` = `req_warp_i`. Unless the row says
 otherwise, `rsp_fault_o` = 0, `rsp_fault_code_o` = FAULT_NONE and `rsp_exit_o` = 0.
@@ -156,6 +161,26 @@ Further rules:
 | Name | Type | Meaning |
 |---|---|---|
 | `stack_depth_q` | `logic [STACK_DEPTH_W-1:0] stack_depth_q [NUM_WARPS]` (unpacked, indexed by warp slot) | depth of each warp slot's stack. Updated at the end of the transfer cycle t of a request for w, so in cycle t + 1 `stack_depth_q[w]` = `rsp_depth_o` when that response has `rsp_fault_o` = 0. Unchanged in every cycle in which no request for w transfers. |
+| `stack_kind_q` | unpacked `[NUM_WARPS][STACK_DEPTH]`, first index = warp slot w, second index = entry e; element type and encoding: open item 1 | kind (SYNC or DIV) of entry e of warp slot w's stack |
+| `stack_pc_q` | `logic [XLEN-1:0] stack_pc_q [NUM_WARPS][STACK_DEPTH]` (unpacked, first index = warp slot w, second index = entry e) | pc of entry e of warp slot w's stack |
+| `stack_mask_q` | `logic [WARP_SIZE-1:0] stack_mask_q [NUM_WARPS][STACK_DEPTH]` (unpacked, first index = warp slot w, second index = entry e); bit l = lane l | mask of entry e of warp slot w's stack |
+
+Rules for the three stack-entry arrays (SC-OBS-1):
+
+- Entry index e = 0 is the bottom of the stack. In any cycle, `stack_kind_q[w][e]`,
+  `stack_pc_q[w][e]` and `stack_mask_q[w][e]` are valid only for
+  e < `stack_depth_q[w]` in the same cycle; entries with e >= `stack_depth_q[w]`
+  are don't care (BLK-CONV-6).
+- They are updated at the same time as `stack_depth_q`: a push by a request for w
+  transferring in cycle t (SC-OP-2a, 3d) makes entry d (the old depth) hold the
+  pushed {kind, pc, mask} in cycle t + 1; a pop (SC-OP-4a, 4b) leaves entries
+  0 .. d - 2 unchanged; WARP_INIT (SC-OP-1) leaves no valid entry. Valid entries
+  are unchanged in every cycle in which no request for w transfers, and by every
+  operation that does not push or pop.
+- After a faulting response for w, every entry of w is don't care until the next
+  WARP_INIT for w (SC-FLT-2), together with `stack_depth_q[w]`.
+- Reset gives every entry no defined value (SC-RST-1); with every depth 0 after
+  reset, no entry is valid.
 
 ## 8. DV properties (normative facts, listed for the DV plan)
 
@@ -174,11 +199,12 @@ the instruction level.
 
 ## 9. Open items
 
-1. **Observing stack entries.** Only the depth is observable (section 7). A DV
-   scoreboard can still check every response against its own model of the stacks
-   driven from the requests. If DV wants to compare the stack contents directly,
-   the observable names (for example `stack_kind_q`, `stack_pc_q`, `stack_mask_q`)
-   must be added here first.
+1. **Encoding of `stack_kind_q`.** The stack-entry arrays are observable (section
+   7, SC-OBS-1), but the element type and encoding of `stack_kind_q` are not yet
+   decided (for example a 1-bit `logic` with `tinysimt_pkg` constants
+   SC_KIND_SYNC = 1'b0, SC_KIND_DIV = 1'b1, or a `tinysimt_pkg` enum type). DV
+   cannot compare `stack_kind_q` until this is decided; `stack_pc_q` and
+   `stack_mask_q` are fully defined.
 2. **WARP_INIT vs global warp id.** This block knows only warp slots. The mapping
    from a slot to the global warp id it runs (needed for SREG WARP and ERR_WARP) is
    the warp scheduler's, to be specified with ADR 0002 A4/A5.

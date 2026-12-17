@@ -3,7 +3,9 @@
 Status: Decided by the main session under the owner's delegation of 2026-12-17
 ("You can make any decisions needed about the specs from now through phase 3 as
 needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17.
+personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
+main session under the same delegation: section 4 list updated for GR-RUN-6/7
+and TSB-DATA-4/5 (SoC combiner, controller TSB master).
 
 Block specs define the ports, interfaces, cycle-level protocol and DV-observable
 internal signals of individual RTL blocks (CLAUDE.md Decision 3). They refine the
@@ -62,7 +64,8 @@ memory system, A8 framebuffer location) are decided with cycle-model results:
 - register file;
 - IMEM (MM-IMEM-*), including its controller write port and the MM-IMEM-3 gating by `busy_o` of `gpu_regs_blk`;
 - interconnect and arbiter (address decode of MM-AS-2, MM-ACC-1 for unmapped addresses, RAM arbitration between controller and GPU);
-- SoC top, including how the done/fault reports of NUM_CORES cores are combined into the single `done_i` / `fault_i` inputs of `gpu_regs_blk`.
+- SoC top, including the GPU-top combiner of the done/fault reports of NUM_CORES cores into the single `done_i` / `fault_i` inputs of `gpu_regs_blk` (its required behavior towards `gpu_regs_blk` is fixed by GR-RUN-6 and GR-RUN-7; its latency and the abort of the other cores after a fault are not yet specified);
+- controller core and its TSB master port (its sub-word encoding and misaligned-access trap are fixed by TSB-DATA-4 and TSB-DATA-5).
 
 The blocks of section 1 depend on the accepted ADR 0002 items only (A1 warp size,
 A3 reconvergence stack). The still-proposed items A2, A4 and A5 enter them only as

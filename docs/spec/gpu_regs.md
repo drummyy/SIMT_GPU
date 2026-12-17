@@ -8,7 +8,9 @@ open items resolved (ERR_* cleared by START, launch values latched at START,
 single clock domain and CYCLES behavior, BAD_LAUNCH visibility, unlisted
 offsets); bus protocol and ports deferred to the register/launch block spec.
 Revision of 2026-12-17 (same delegation): added the RO register IMEM_SIZE at
-0x00C (VERSION unchanged, nothing released).
+0x00C (VERSION unchanged, nothing released). Revision of 2026-12-17, decided by
+the main session under the owner's delegation of 2026-12-17: section 5 now points
+to the block specs `blocks/gpu_regs_blk.md` and `blocks/tsb.md`.
 
 Programmer-visible register map of the GPU, at GPU_BASE = 0x2000_0000
 (`memory_map.md`, MM-REG-1). Only the controller accesses these registers. This is
@@ -71,8 +73,11 @@ The names NUM_CORES, WARPS_PER_CORE, LANES, WARP_SIZE and IMEM_SIZE are normativ
 
 None.
 
-## 5. Deferred (not needed before the register/launch block spec)
+## 5. Block-level spec
 
-1. **Bus protocol and ports** of the register block (handshake, latency,
-   back-pressure, ordering with IMEM/RAM accesses). These belong in the block
-   spec for the register/launch block, to be written next.
+The ports, bus protocol (handshake, latency, back-pressure, write completion and
+ordering) and cycle-level behavior of the register block are specified in
+`blocks/gpu_regs_blk.md` (module `gpu_regs_blk`, rules GR-*). Its bus port uses
+the TinySIMT simple bus, `blocks/tsb.md` (rules TSB-*). Where they disagree with
+this document, this document wins until the conflict is resolved
+(`blocks/README.md`).

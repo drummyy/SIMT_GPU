@@ -3,7 +3,11 @@
 Status: Decided by the main session under the owner's delegation of 2026-12-17
 ("You can make any decisions needed about the specs from now through phase 3 as
 needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17.
+personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
+main session under the same delegation: former open items 1 and 2 resolved as
+GR-RUN-6 (combining several cores) and GR-RUN-7 with GR-DV-10 (fault-to-done
+bound, new parameter FAULT_DRAIN_MAX); former open item 3 done (`gpu_regs.md`
+section 5 now points here).
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6. Bus protocol: `tsb.md`.
@@ -25,8 +29,8 @@ It implements all of `gpu_regs.md`:
   reporting); and it provides BUSY to the IMEM write gating of MM-IMEM-3 (`busy_o`).
 
 It does not dispatch warps. The GPU core (or, with NUM_CORES > 1, the logic that
-combines the cores) receives `launch_o` and the latched launch values and reports
-`done_i` and `fault_i` (`README.md` section 4).
+combines the cores, GR-RUN-6) receives `launch_o` and the latched launch values
+and reports `done_i` and `fault_i` (`README.md` section 4).
 
 ## 2. Parameters
 
@@ -47,6 +51,7 @@ that CONFIG and IMEM_SIZE always report the build.
 | GPU_VERSION | 0x0001_0000 | fixed (REG-ID-1) | | VERSION register |
 | XLEN, FAULT_CODE_W, TSB_DATA_W, TSB_BE_W | 32, 4, 32, 4 | fixed (`README.md` §3) | | port widths |
 | CYCLES_W | 64 | fixed (REG-CYC-1) | | width of the cycle counter |
+| FAULT_DRAIN_MAX | 1024 | fixed | | bound in cycles from a core's first `fault_i` to `done_i` (GR-RUN-7). Not used by this block's logic; used by DV (GR-DV-10). |
 
 The upper bound 0x4000_0000 on IMEM_SIZE keeps IMEM below RAM_BASE, so that the
 three regions of MM-AS-2 do not overlap and IMEM_BASE + IMEM_SIZE - 4 does not
@@ -135,6 +140,8 @@ cycle s. Let d be the first cycle after s in which `busy_q` = 1 and `done_i` = 1
 | GR-RUN-3 | **End of launch.** At the end of cycle d: if a fault was recorded in cycles s + 1 .. d (including a `fault_i` in cycle d itself), `error_q` = 1 and ERR_CODE, ERR_PC, ERR_WARP = the recorded values; otherwise `error_q` stays 0 and ERR_* stay 0 (REG-STATUS-2, REG-ERR-1). The recorded values are copied unchanged; the block does not check them (GR-DV-8 does). |
 | GR-RUN-4 | **Core protocol violations are ignored:** `done_i` = 1 or `fault_i` = 1 in a cycle with `busy_q` = 0 changes no state. Such a pulse violates the core's protocol and is flagged by GR-DV-6. |
 | GR-RUN-5 | **Obligations of the core** (not checkable inside this block; stated so that the core spec and DV inherit them): exactly one `done_i` pulse per valid launch; `done_i` only after every warp has executed EXIT or after the launch was aborted following a fault (ISA-EXEC-7, ISA-FAULT-3); `done_i` only once every GPU store of the launch has taken effect in RAM (TSB-ORD-1), so that LP-ORD-2 holds for the STATUS read that observes DONE; `fault_code_i` in 1..8 and `fault_pc_i`, `fault_warp_i` as defined by ISA-FAULT-3 for that fault. |
+| GR-RUN-6 | **Several cores** (NUM_CORES > 1). The inputs `done_i`, `fault_i`, `fault_code_i`, `fault_pc_i` and `fault_warp_i` are driven by a GPU-top combiner, specified with the SoC top (`README.md` section 4), which obeys GR-RUN-5 and GR-RUN-7 towards this block. Faults: `fault_i` = 1 in a cycle if and only if at least one core reports a fault in that cycle (OR of the cores' fault reports, as presented by the combiner); `fault_code_i`, `fault_pc_i` and `fault_warp_i` are then those of the lowest-indexed core reporting a fault in that cycle. With GR-RUN-2, the reported fault is therefore the earliest one, and among faults in the same cycle the one of the lowest-indexed core. Done: the combiner raises a single `done_i` pulse for the launch, once every core has reported done for it. With NUM_CORES = 1 the core drives these inputs directly. |
+| GR-RUN-7 | **Fault-to-done bound** (obligation of the core, or of the combiner of GR-RUN-6 towards this block). If the first `fault_i` pulse after a `launch_o` is in cycle c, then `done_i` = 1 in some cycle in c .. c + FAULT_DRAIN_MAX (`done_i` in cycle c itself is allowed, GR-RUN-3). This block does not check it; it is GR-DV-10. |
 | GR-CYC-1 | **Cycle counter** (REG-CYC-1). At the end of each cycle c: if c is an accepted START cycle, `cycles_q` = 0; else if `busy_q` = 1 in cycle c, `cycles_q` = `cycles_q` + 1 modulo 2^64; else `cycles_q` is unchanged. Hence, after a valid launch, CYCLES = d - s = the number of cycles in which `busy_o` = 1 during that launch; after an invalid launch, CYCLES = 0. A read of CYCLES_LO/HI transferring in cycle r returns the bits of `cycles_q` in cycle r (REG-CYC-2). |
 | GR-OUT-1 | `busy_o` = `busy_q` in every cycle. |
 | GR-OUT-2 | `launch_o` = 1 exactly in the cycle s + 1 following an accepted START that is valid; 0 in every other cycle. In that cycle `busy_o` = 1 and the `launch_*_o` outputs already hold the values latched at the end of cycle s. |
@@ -169,16 +176,16 @@ cycle s. Let d be the first cycle after s in which `busy_q` = 1 and `done_i` = 1
 | GR-DV-7 | **Core-side assertion:** after each `launch_o`, exactly one `done_i` pulse occurs before the next `launch_o` (GR-RUN-5). |
 | GR-DV-8 | **Core-side assertion:** `fault_i` = 1 implies `fault_code_i` in 1..8 (GR-RUN-5). |
 | GR-DV-9 | Every bus transfer gets `bus_rsp_valid_o` = 1 exactly one cycle later (GR-BUS-2), and `bus_req_ready_o` = 1 whenever `rst_ni` = 1 (GR-BUS-1). |
+| GR-DV-10 | **Core-side assumption, checked at the core and SoC level** (GR-RUN-7): if the first `fault_i` = 1 after a `launch_o` is in cycle c, then `done_i` = 1 in some cycle in c .. c + FAULT_DRAIN_MAX. In a test or formal run of `gpu_regs_blk` alone this is an assumption on the inputs; it is asserted on the core (NUM_CORES = 1) and on the combiner output (GR-RUN-6) in core- and SoC-level environments. |
 
 ## 10. Open items
 
-1. **Several cores.** With NUM_CORES > 1, something must combine the cores' done
-   and fault reports into the single `done_i` / `fault_i` of this block (one
-   `done_i` when all cores are finished or after an abort). That logic belongs to
-   the SoC/dispatch block specs (`README.md` section 4), pending ADR 0002 A5.
-2. **Bound on fault-to-done latency.** GR-RUN-5 requires a `done_i` after a fault
-   but gives no bound on how long the core may take to abort. DV can check only
-   eventual delivery until the core spec sets a bound.
-3. **`gpu_regs.md` section 5** still says the bus protocol and ports are deferred
-   to this block spec. It should now point here; that edit to `gpu_regs.md` was not
-   part of this request.
+1. **Abort across cores.** GR-RUN-6 raises `done_i` once every core has reported
+   done, and GR-RUN-7 bounds `done_i` from the first fault. With NUM_CORES > 1,
+   both can hold only if a fault in one core makes the other cores abort (or
+   finish) within the bound. How the abort reaches the other cores, and the
+   combiner's own latency, are to be specified with the SoC top.
+2. **Achievability of FAULT_DRAIN_MAX = 1024.** The abort includes waiting for
+   the launch's outstanding GPU stores to take effect (GR-RUN-5). Whether 1024
+   cycles suffice depends on the memory latency, open in ADR 0002 A7/A8 (an
+   external framebuffer memory). To be re-checked when those are decided.

@@ -3,7 +3,10 @@
 Status: Decided by the main session under the owner's delegation of 2026-12-17
 ("You can make any decisions needed about the specs from now through phase 3 as
 needed, just go with recommended"). The owner did not decide these items
-personally. First version, 2026-12-17.
+personally. First version, 2026-12-17. Revision of 2026-12-17, decided by the
+main session under the same delegation: former open item 1 resolved as
+TSB-DATA-4 (controller byte/halfword encoding) and TSB-DATA-5 (misaligned
+controller accesses trapped, never issued).
 
 Conventions (clock, reset, cycle notation, naming, don't care): `README.md`
 BLK-CONV-1..6.
@@ -85,7 +88,8 @@ Let a request **transfer** in cycle t, and let its response be in cycle r.
 | TSB-DATA-1 | `req_addr` is a byte address. Byte lane i (i = 0..TSB_BE_W - 1) of `req_wdata` and `rsp_rdata` is bits [8i + 7 : 8i] and corresponds to the byte at address {req_addr[TSB_ADDR_W-1:2], i[1:0]} (little-endian, MM-AS-1). |
 | TSB-DATA-2 | **Word access.** A request is a *word access* if and only if `req_addr[1:0]` = 2'b00 and `req_be` = 4'b1111. Every other request, including `req_be` = 4'b0000, is a *non-word access*. A slave's behavior for non-word accesses is defined by that slave's spec (REG-ACC-1 for the GPU registers, MM-IMEM-4 for IMEM, MM-RAM-2 for RAM); each still gets exactly one response (TSB-RSP-1). |
 | TSB-DATA-3 | For a write, a slave that performs a write (according to its own spec) writes exactly the byte lanes i with `req_be[i]` = 1 and leaves the other bytes of the addressed word unchanged. For a read, the byte lanes i with `req_be[i]` = 1 of `rsp_rdata` carry the read data; the other lanes are don't care unless the slave's spec defines them (the GPU registers and IMEM return 0x00000000 for every non-word read, REG-ACC-1, MM-IMEM-4). |
-| TSB-DATA-4 | TSB itself does not define how a master encodes a halfword or a misaligned access as (`req_addr`, `req_be`); that is the master's block spec (open item 1). Whatever the encoding, any access that is not a word access by TSB-DATA-2 is a non-word access, so the slave behaviors of TSB-DATA-2 are fully defined. |
+| TSB-DATA-4 | **Controller master encoding.** The controller's TSB master encodes an access of size 1, 2 or 4 bytes at byte address A as `req_addr` = A (so `req_addr[31:2]` is the address of the containing word and `req_addr[1:0]` = A[1:0] is the byte offset) and `req_be` = 4'b0001 << A[1:0] (byte), 4'b0011 << A[1:0] (halfword, A[1:0] in {0, 2}) or 4'b1111 (word, A[1:0] = 0). For a write, data byte k of the stored value (k = 0 least significant) is in byte lane A[1:0] + k of `req_wdata` (TSB-DATA-1); the lanes with `req_be[i]` = 0 are don't care. For a read, the master takes the loaded bytes from the same lanes of `rsp_rdata`. A controller byte or halfword access is therefore a non-word access (TSB-DATA-2), and a controller word access is a word access. |
+| TSB-DATA-5 | **No misaligned controller accesses on TSB.** A controller halfword access with A[0] = 1 or word access with A[1:0] != 0 is trapped by the controller core (RISC-V load or store address-misaligned exception) and never issued on TSB. Masters other than the controller are defined by their own block specs. For any master, a request that is not a word access by TSB-DATA-2 is a non-word access, so the slave behaviors of TSB-DATA-2 are defined for every (`req_addr`, `req_be`) pair, including pairs no master specified so far issues. |
 
 ## 6. Reset
 
@@ -110,11 +114,6 @@ structural rule, checked by review or lint, not by simulation.
 
 ## 9. Open items
 
-1. **Controller sub-word and misaligned encoding.** How the controller's TSB master
-   encodes byte, halfword and misaligned word accesses (which `req_addr` low bits
-   and which `req_be`), and whether the controller core traps misaligned accesses
-   instead of issuing them, belongs to the controller / SoC block spec, not yet
-   written. TSB-DATA-4 keeps the slave behavior defined meanwhile.
-2. **RAM and IMEM latency.** Their TSB latencies (TSB-RSP-2) are set in their
+1. **RAM and IMEM latency.** Their TSB latencies (TSB-RSP-2) are set in their
    block specs, pending ADR 0002 A7 and A8 (an external framebuffer memory would
    not have latency 1).
