@@ -34,7 +34,7 @@ was written.
 
 ## Provenance
 
-- Renderer git commit (HEAD when rendered): `31281f87b1afa0d2fb098b4778150a8fcc2028c6` (branch `setup/subagents`)
+- Renderer git commit (HEAD when rendered): `ee7f9b9539e485b5a27afa83c32c78bcdec1108d` (branch `setup/subagents`)
 - Uncommitted renderer changes at render time: no
   (checked with `git status` over the renderer sources only: Makefile,
   include/, src/, tools/, scripts/, tests/; candidates/, which the render
@@ -49,15 +49,21 @@ was written.
 `git log --format='%h %ad %s' --date=short -- docs/spec/fixed_point.md`:
 
 ```
-24652ec 2026-12-17 Add Q16.16 fixed-point arithmetic spec
+ee7f9b9 2026-12-17 Docs: remove decision attributions and quotes from specs, ADRs, logs and overview
+a2a9c71 2026-12-17 Specs: FX-APP-7 event order, Zicntr requirement, LP-TIME-5/6, IMEM_SIZE register
+e52aecb 2026-12-17 Add Q16.16 fixed-point arithmetic spec
 ```
 
 `git log --format='%h %ad %s' --date=short -- docs/spec/raymarch_app.md`:
 
 ```
-3dcb4cb 2026-12-17 Add GPU ISA, memory map, register map and launch protocol specs
-801fc36 2026-12-17 raymarch_app.md: close open items (hash files, float renderer, sizes)
-64d1cff 2026-12-17 Add ray-marcher application spec
+ee7f9b9 2026-12-17 Docs: remove decision attributions and quotes from specs, ADRs, logs and overview
+0e38823 2026-12-17 Params: ADR 0002 accepted values, iterative sqrt default; specs: SC kind encoding, FAULT_DRAIN_MAX, fold notes
+9b736b3 2026-12-17 Specs: RM-ROLE-5 folding rule, block-spec open items resolved (SC-OBS-1, GR-RUN-6/7, TSB-DATA-4/5)
+a2a9c71 2026-12-17 Specs: FX-APP-7 event order, Zicntr requirement, LP-TIME-5/6, IMEM_SIZE register
+a658a82 2026-12-17 Add GPU ISA, memory map, register map and launch protocol specs
+7c8f700 2026-12-17 raymarch_app.md: close open items (hash files, float renderer, sizes)
+9444c5c 2026-12-17 Add ray-marcher application spec
 ```
 
 Spec working-tree status at render time:
