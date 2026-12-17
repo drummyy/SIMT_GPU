@@ -32,7 +32,20 @@ Status keys: ✅ done · 🔶 in progress · ⬜ not started. Updated as work la
 - ✅ `docs/verification_plan.md` skeleton (structure only)
 
 ## Phases 4–7 (later)
-Verification setup (xsim capability suite, verification plan, UVM env) → RTL + DV block by block → system results (CPU vs GPU) → physical design.
+Verification setup (xsim capability suite, verification plan, UVM env) → RTL + DV block by block → system results (CPU vs GPU; timing from RTL where the configuration is built, calibrated gem5 otherwise, ADR 0003) → physical design.
+
+## gem5 track (alongside phase 4; model-engineer lane; ADR 0003)
+Runs in parallel with verification. Nothing here starts until ADR 0003 is accepted.
+- 🔶 ADR 0003 drafted (Proposed); draft defaults for Q1–Q5 recorded, to be reviewed before acceptance
+- ⬜ Controller core block spec (gives the MinorCPU parameters, ADR 0003 Q2)
+- ⬜ ADR 0002 wording updated: line 28 (A7 "gem5 stage") and line 36 (modelling plan step 2) point to ADR 0003
+- ⬜ G1 Smoke test: RV32 bare-metal boot, Zicntr, `EXTRAS` build, MMIO device on the shared bus
+- ⬜ G2 ISS refactor: external stepping and memory interface; `make model-test` and `make kernel-check` unchanged
+- ⬜ G3 GPU SimObject (`model/gem5_ext/`), controller CPU and shared memory system; framebuffer hashes match goldens
+- ⬜ G4 Cross-check: ISS-matched gem5 config against ISS timing mode on RM_DV and RM_BENCH
+- ⬜ G5 Re-validate ADR 0002 on gem5, predictions first: A7 → A5 → A4 → A6 (uncalibrated)
+- ⬜ G6 Calibration against RTL (CAL-1..CAL-10; needs phase 5 RTL); calibrated model version tagged
+- ⬜ G7 Phase 6 CPU-vs-GPU timing (RV32I, RV32IM, GPU) from calibrated gem5, for configurations not built in RTL (RTL-built configurations are measured on RTL, ADR 0003 section 4a)
 
 ## Resume notes
 - Phases 0–3 complete (2026-12-17). Next: owner installs goldens, then phase 4 starts with the xsim capability suite (ADR 0001) and the first DV targets in `docs/spec/blocks/`.
