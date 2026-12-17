@@ -1,0 +1,17 @@
+# raymarch.S built with RM_PROBE_UV, W = 32: u plane at 0x80020000, v plane at
+# 0x80021000, word index 32*j + i. Values from RM-CAM-2 and the u table of
+# raymarch_app.md section 2 (v by the same arithmetic: n_v = 32 - 2j - 1).
+# @threads 1024
+# @W 32
+# (0,0): u n=-31 -> 0xFFFF0800; v n=31 -> 0x0000F800
+0x80020000 0xFFFF0800
+0x80021000 0x0000F800
+# (15,15): u n=-1 -> 0xFFFFF800; v n=1 -> 0x00000800
+0x800207BC 0xFFFFF800
+0x800217BC 0x00000800
+# (31,16): u n=31 -> 0x0000F800; v n=-1 -> 0xFFFFF800
+0x8002087C 0x0000F800
+0x8002187C 0xFFFFF800
+# (31,31): u n=31 -> 0x0000F800; v n=-31 -> 0xFFFF0800
+0x80020FFC 0x0000F800
+0x80021FFC 0xFFFF0800

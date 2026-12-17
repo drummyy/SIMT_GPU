@@ -1,0 +1,20 @@
+# raymarch.S built with RM_PROBE_MAP, W = 128: word at pixel (i, j) = tid.
+# Hand-derived from RM-MAP-1 (W/8 = 16, mask 15, ty shift log2W - 3 = 4) and
+# RM-FB-3 (address 0x80020000 + 4*(128*j + i)).
+# @threads 16384
+# @W 128
+# @perm 0x80020000 16384
+# tid 0 -> (0,0)
+0x80020000 0x00000000
+# tid 32: t=1 -> (8,0)
+0x80020020 0x00000020
+# tid 511: t=15 tx=15 l=31 -> (127,3), word 511
+0x800207FC 0x000001FF
+# tid 512: t=16 tx=0 ty=1 -> (0,4), word 512
+0x80020800 0x00000200
+# tid 1234: t=38 tx=6 ty=2 l=18 -> (50,10), word 1330
+0x800214C8 0x000004D2
+# tid 5000: t=156 tx=12 ty=9 l=8 -> (96,37), word 4832
+0x80024B80 0x00001388
+# tid 16383: t=511 tx=15 ty=31 l=31 -> (127,127), word 16383
+0x8002FFFC 0x00003FFF
