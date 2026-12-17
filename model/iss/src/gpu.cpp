@@ -144,7 +144,10 @@ void Gpu::start() {
 
   ex_ = std::make_unique<Executor>(mem_, ctx, p_.stack_depth);
   ex_->set_observer(&observer_);
-  if (timing_) {
+  if (external_) {
+    tsched_ = nullptr;
+    sched_.reset();
+  } else if (timing_) {
     auto t = std::make_unique<TimingScheduler>(*ex_, p_);
     tsched_ = t.get();
     sched_ = std::move(t);
@@ -157,7 +160,7 @@ void Gpu::start() {
 }
 
 void Gpu::step() {
-  if (!busy())
+  if (!busy() || external_)
     return;
   TickResult r = sched_->tick();
   ++steps_;
@@ -183,6 +186,26 @@ void Gpu::finish(const TickResult &r) {
   ex_.reset();
 }
 
+void Gpu::set_external_cycles(std::uint64_t cycles) {
+  if (busy() && external_)
+    cycles_ = cycles;
+}
+
+void Gpu::external_finish(const ExecInfo *fault, std::uint64_t cycles) {
+  if (!busy() || !external_)
+    throw std::logic_error("external_finish: no externally timed launch");
+  cycles_ = cycles;
+  exec_stats_ = ex_->stats();
+  TickResult r;
+  if (fault) {
+    r.status = TickResult::Status::kFault;
+    r.fault = *fault;
+  } else {
+    r.status = TickResult::Status::kDone;
+  }
+  finish(r);
+}
+
 bool Gpu::run_until_done(std::uint64_t max_steps) {
   for (std::uint64_t i = 0; i < max_steps && busy(); ++i)
     step();
@@ -197,6 +220,11 @@ void Gpu::load_ram(std::uint32_t addr, const std::vector<std::uint8_t> &b) {
   if (!mem_.in_ram(addr, static_cast<std::uint32_t>(b.size())) ||
       b.size() > 0xFFFFFFFFu)
     throw std::out_of_range("load_ram: range outside RAM");
+  if (mem_.ram_backend()) {
+    for (std::size_t i = 0; i < b.size(); ++i)
+      mem_.ram_write(addr + static_cast<std::uint32_t>(i), 1, b[i]);
+    return;
+  }
   std::copy(b.begin(), b.end(), mem_.ram().begin() + (addr - kRamBase));
 }
 
@@ -214,6 +242,12 @@ std::vector<std::uint8_t> Gpu::dump_ram(std::uint32_t addr,
     return {};
   if (!mem_.in_ram(addr, len))
     throw std::out_of_range("dump_ram: range outside RAM");
+  if (mem_.ram_backend()) {
+    std::vector<std::uint8_t> out(len);
+    for (std::uint32_t i = 0; i < len; ++i)
+      out[i] = static_cast<std::uint8_t>(mem_.ram_read(addr + i, 1));
+    return out;
+  }
   auto first = mem_.ram().begin() + (addr - kRamBase);
   return std::vector<std::uint8_t>(first, first + len);
 }

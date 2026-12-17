@@ -1,0 +1,18 @@
+# TinySIMT gem5 extension: GPU model and tohost monitor (ADR 0003, roadmap G3).
+# The ISS (model/iss/src, reached through the 'iss' symlink) is compiled in
+# unchanged; it stays independent of gem5 (ADR 0003 section 2.2).
+import os
+
+Import("*")
+
+params_json = os.path.abspath(
+    os.path.join(Dir(".").srcnode().abspath, "..", "..", "..", "configs",
+                 "tinysimt_params.json")
+)
+
+SimObject("TinySimt.py", sim_objects=["TinySimtGpu", "TinySimtTohost"])
+Source("gpu_model.cc")
+Source("tohost.cc")
+iss_append = {"CPPDEFINES": [("TINYSIMT_PARAMS_JSON", '\\"%s\\"' % params_json)]}
+for f in ["params.cpp", "decode.cpp", "machine.cpp", "sched.cpp", "gpu.cpp"]:
+    Source(os.path.join("iss", f), append=iss_append)

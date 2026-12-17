@@ -1,0 +1,4 @@
+STATUS=0x00000002 (DONE)
+ERR_CODE=0 (NONE) ERR_PC=0x00000000 ERR_WARP=0
+CYCLES=143119 (timing model)
+framebuffer /home/benjamin/projects/personal/SIMT_GPU/model/results/gem5_crosscheck_2026-12-17/iss_fb_32.bin sha256 cde3acaae8fc37fe759e5fb823fc17be7cfd3d0a90f374d38451c3e73ac2dafb (informative; compare against the golden hash with kernel-check)

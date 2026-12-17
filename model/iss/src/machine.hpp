@@ -29,6 +29,19 @@ enum class Fault : std::uint32_t {
 };
 const char *fault_name(Fault f);
 
+// External RAM storage (ADR 0003 section 2.1). When a backend is set, every RAM
+// data access (GPU loads and stores, controller bus accesses, loader preload
+// and dump) goes to it instead of Memory's own array; the address checks stay
+// in Memory. The gem5 adapter sets one so that RAM is the shared gem5 memory.
+// The ISS's own runs never set one. Addresses are bus addresses inside RAM;
+// n is 1, 2 or 4; data little-endian in the low bits (MM-AS-1).
+class RamBackend {
+public:
+  virtual ~RamBackend() = default;
+  virtual std::uint32_t read(std::uint32_t addr, unsigned n) = 0;
+  virtual void write(std::uint32_t addr, unsigned n, std::uint32_t v) = 0;
+};
+
 // RAM and IMEM contents (memory_map.md). Access-rule checks for the controller
 // live in Gpu (bus); the GPU-side checks live in the Executor.
 class Memory {
@@ -48,6 +61,11 @@ public:
   std::uint32_t imem_read32(std::uint32_t addr) const;
   void imem_write32(std::uint32_t addr, std::uint32_t v);
 
+  // RAM storage: Memory's own array unless a backend is set (RamBackend).
+  void set_ram_backend(RamBackend *b) { backend_ = b; }
+  RamBackend *ram_backend() const { return backend_; }
+
+  // Memory's own array (unused while a backend is set).
   std::vector<std::uint8_t> &ram() { return ram_; }
   const std::vector<std::uint8_t> &ram() const { return ram_; }
   std::vector<std::uint8_t> &imem() { return imem_; }
@@ -58,6 +76,7 @@ private:
   std::uint32_t imem_size_;
   std::vector<std::uint8_t> ram_;
   std::vector<std::uint8_t> imem_;
+  RamBackend *backend_ = nullptr;
 };
 
 // Reconvergence stack entry (gpu_isa.md section 6).

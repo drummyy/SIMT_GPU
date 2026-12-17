@@ -1,0 +1,5 @@
+# TinySIMT gem5 extension: smoke-test device (ADR 0003, roadmap G1).
+Import("*")
+
+SimObject("TinySimtSmokeDev.py", sim_objects=["TinySimtSmokeDev"])
+Source("smoke_dev.cc")

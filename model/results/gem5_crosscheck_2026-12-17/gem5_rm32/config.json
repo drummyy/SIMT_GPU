@@ -1,0 +1,231 @@
+{
+    "type": "Root",
+    "cxx_class": "gem5::Root",
+    "name": null,
+    "path": "root",
+    "eventq_index": 0,
+    "full_system": false,
+    "sim_quantum": 0,
+    "time_sync_enable": false,
+    "time_sync_period": 100000000000,
+    "time_sync_spin_threshold": 100000000,
+    "system": {
+        "type": "System",
+        "cxx_class": "gem5::System",
+        "name": "system",
+        "path": "system",
+        "auto_unlink_shared_backstore": false,
+        "cache_line_size": 16,
+        "eventq_index": 0,
+        "exit_on_work_items": false,
+        "external_memory_ranges": [],
+        "init_param": 0,
+        "is_sparse_restore": false,
+        "m5ops_base": 0,
+        "mem_mode": "timing",
+        "mem_ranges": [
+            "2147483648:2147745792"
+        ],
+        "memories": [
+            "system.ram"
+        ],
+        "mmap_using_noreserve": false,
+        "multi_thread": false,
+        "num_work_ids": 16,
+        "readfile": "",
+        "redirect_paths": [],
+        "shared_backstore": "",
+        "symbolfile": "",
+        "thermal_components": [],
+        "thermal_model": null,
+        "work_begin_ckpt_count": 0,
+        "work_begin_cpu_id_exit": -1,
+        "work_begin_exit_count": 0,
+        "work_cpus_ckpt_count": 0,
+        "work_end_ckpt_count": 0,
+        "work_end_exit_count": 0,
+        "work_item_id": -1,
+        "workload": {
+            "type": "StubWorkload",
+            "cxx_class": "gem5::StubWorkload",
+            "name": "workload",
+            "path": "system.workload",
+            "byte_order": "little",
+            "entry": 0,
+            "eventq_index": 0,
+            "remote_gdb_port": "#7000",
+            "wait_for_remote_gdb": false
+        },
+        "clk_domain": {
+            "type": "SrcClockDomain",
+            "cxx_class": "gem5::SrcClockDomain",
+            "name": "clk_domain",
+            "path": "system.clk_domain",
+            "clock": [
+                10000
+            ],
+            "domain_id": -1,
+            "eventq_index": 0,
+            "init_perf_level": 0,
+            "voltage_domain": {
+                "type": "VoltageDomain",
+                "cxx_class": "gem5::VoltageDomain",
+                "name": "voltage_domain",
+                "path": "system.clk_domain.voltage_domain",
+                "eventq_index": 0,
+                "voltage": [
+                    1.0
+                ]
+            }
+        },
+        "dvfs_handler": {
+            "type": "DVFSHandler",
+            "cxx_class": "gem5::DVFSHandler",
+            "name": "dvfs_handler",
+            "path": "system.dvfs_handler",
+            "domains": [],
+            "enable": false,
+            "eventq_index": 0,
+            "sys_clk_domain": "system.clk_domain",
+            "transition_latency": 100000000
+        },
+        "gpu": {
+            "type": "TinySimtGpu",
+            "cxx_class": "gem5::TinySimtGpu",
+            "name": "gpu",
+            "path": "system.gpu",
+            "clk_domain": "system.clk_domain",
+            "direct_args": [
+                2147614720,
+                32,
+                5
+            ],
+            "direct_kernel": "/home/benjamin/projects/personal/SIMT_GPU/kernels/build/raymarch/raymarch.bin",
+            "direct_threads": 1024,
+            "dump_addr": 2147614720,
+            "dump_file": "/home/benjamin/projects/personal/SIMT_GPU/model/results/gem5_crosscheck_2026-12-17/gem5_rm32/fb_32.bin",
+            "dump_len": 4096,
+            "eventq_index": 0,
+            "exit_on_done": true,
+            "param_overrides": [],
+            "params_json": "/home/benjamin/projects/personal/SIMT_GPU/model/configs/tinysimt_params.json",
+            "pio_latency": 1,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.gpu.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "result_json": "/home/benjamin/projects/personal/SIMT_GPU/model/results/gem5_crosscheck_2026-12-17/gem5_rm32/gpu_launch.json",
+            "system": "system",
+            "mem_port": {
+                "role": "GEM5 REQUESTOR",
+                "peer": "system.membus.cpu_side_ports[1]",
+                "is_source": "True"
+            },
+            "pio": {
+                "role": "GEM5 RESPONDER",
+                "peer": "system.membus.mem_side_ports[1]",
+                "is_source": "False"
+            }
+        },
+        "membus": {
+            "type": "NoncoherentXBar",
+            "cxx_class": "gem5::NoncoherentXBar",
+            "name": "membus",
+            "path": "system.membus",
+            "clk_domain": "system.clk_domain",
+            "enable_backdoor": true,
+            "eventq_index": 0,
+            "forward_latency": 0,
+            "frontend_latency": 0,
+            "header_latency": 1,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.membus.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "response_latency": 0,
+            "use_default_range": false,
+            "width": 16,
+            "cpu_side_ports": {
+                "role": "GEM5 RESPONDER",
+                "peer": [
+                    "system.system_port",
+                    "system.gpu.mem_port"
+                ],
+                "is_source": "False"
+            },
+            "mem_side_ports": {
+                "role": "GEM5 REQUESTOR",
+                "peer": [
+                    "system.ram.port",
+                    "system.gpu.pio"
+                ],
+                "is_source": "True"
+            }
+        },
+        "ram": {
+            "type": "SimpleMemory",
+            "cxx_class": "gem5::memory::SimpleMemory",
+            "name": "ram",
+            "path": "system.ram",
+            "bandwidth": "625.000000",
+            "clk_domain": "system.clk_domain",
+            "collect_stats": true,
+            "conf_table_reported": true,
+            "enable_backdoor": true,
+            "eventq_index": 0,
+            "image_file": "",
+            "in_addr_map": true,
+            "kvm_map": true,
+            "latency": 20000,
+            "latency_dist": "None",
+            "latency_dist_param": 0,
+            "null": false,
+            "power_model": [],
+            "power_state": {
+                "type": "PowerState",
+                "cxx_class": "gem5::PowerState",
+                "name": "power_state",
+                "path": "system.ram.power_state",
+                "clk_gate_bins": 20,
+                "clk_gate_max": 1000000000000,
+                "clk_gate_min": 1000,
+                "default_state": "UNDEFINED",
+                "eventq_index": 0,
+                "leaders": [],
+                "possible_states": []
+            },
+            "range": "2147483648:2147745792",
+            "writeable": true,
+            "port": {
+                "role": "GEM5 RESPONDER",
+                "peer": "system.membus.mem_side_ports[0]",
+                "is_source": "False"
+            }
+        },
+        "system_port": {
+            "role": "GEM5 REQUESTOR",
+            "peer": "system.membus.cpu_side_ports[0]",
+            "is_source": "True"
+        }
+    }
+}

@@ -52,6 +52,8 @@ bool Memory::in_imem(std::uint32_t addr, std::uint32_t n) const {
 }
 
 std::uint32_t Memory::ram_read(std::uint32_t addr, unsigned n) const {
+  if (backend_)
+    return backend_->read(addr, n);
   std::uint32_t off = addr - kRamBase;
   std::uint32_t v = 0;
   for (unsigned i = 0; i < n; ++i)
@@ -60,6 +62,10 @@ std::uint32_t Memory::ram_read(std::uint32_t addr, unsigned n) const {
 }
 
 void Memory::ram_write(std::uint32_t addr, unsigned n, std::uint32_t v) {
+  if (backend_) {
+    backend_->write(addr, n, v);
+    return;
+  }
   std::uint32_t off = addr - kRamBase;
   for (unsigned i = 0; i < n; ++i)
     ram_[off + i] = static_cast<std::uint8_t>(v >> (8 * i));
