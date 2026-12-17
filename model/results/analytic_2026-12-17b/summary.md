@@ -6,8 +6,8 @@ Non-normative. Definitions: `model/analytic/README.md`.
 
 - model version: `analytic-0.2.0`
 - config hash (sha256 of `analytic_model --print-config`): `868da27d425fce2ed7c049fb12d4490d6b75a857e6c4507f7d516365678785d3`
-- git commit: `04eb785dcb5d30ab4177233c0340611a80b60b39`
-- working tree dirty: yes
+- git commit: `7f92203401076831958db4fbb3d7dbb0b0f86e77`
+- working tree dirty: no
 
 ## Per-pixel outcome statistics
 
